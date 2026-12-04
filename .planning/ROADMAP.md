@@ -55,7 +55,17 @@ Plans:
   2. Developers can search, filter, and sort repository cards in the dashboard.
   3. The landing page and dashboard remain usable on mobile, tablet, and desktop with the charcoal, restrained-border, clear-typography visual direction.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [x] 02-01-PLAN.md — Two-view Overview/Dashboard shell and client-side search/filter/sort pipeline (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 02-02-PLAN.md — Responsive charcoal UI-SPEC polish, accessibility, and security checks (Wave 2)
+
 **UI hint**: yes
 
 ### Phase 3: Project Management
@@ -157,7 +167,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. GitHub Integration | 2/2 | Human verification needed | - |
-| 2. Premium Frontend | 0/0 | Not started | - |
+| 2. Premium Frontend | 2/2 | Human verification needed | - |
 | 3. Project Management | 0/0 | Not started | - |
 | 4. Portfolio Integration | 0/0 | Not started | - |
 | 5. GitHub Profile Integration | 0/0 | Not started | - |

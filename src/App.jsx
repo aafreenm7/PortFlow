@@ -10,9 +10,20 @@ import {
   lookupGitHubUser,
   UI_COPY,
 } from './services/github.js'
+import {
+  DEFAULT_REPO_FILTERS,
+  extractLanguageOptions,
+  filterAndSortRepos,
+  formatRepoUpdatedDate,
+  hasActiveRepoFilters,
+  toggleTopicFilter,
+} from './services/repoFilters.js'
+import { OverviewPage } from './components/OverviewPage.jsx'
+import { DashboardToolbar } from './components/DashboardToolbar.jsx'
 import './App.css'
 
 export function App() {
+  const [activeView, setActiveView] = useState('overview')
   const [usernameInput, setUsernameInput] = useState('')
   const [submittedUsername, setSubmittedUsername] = useState('')
   const [status, setStatus] = useState('idle')
@@ -26,6 +37,7 @@ export function App() {
   const [pageError, setPageError] = useState(null)
   const [failedPageUrl, setFailedPageUrl] = useState(null)
   const [rateLimitWarning, setRateLimitWarning] = useState(false)
+  const [filters, setFilters] = useState(DEFAULT_REPO_FILTERS)
 
   async function runLookup(targetUsername) {
     const trimmed = targetUsername.trim()
@@ -37,6 +49,7 @@ export function App() {
       setPageError(null)
       setFailedPageUrl(null)
       setRateLimitWarning(false)
+      setFilters(DEFAULT_REPO_FILTERS)
       setLookupError(new GitHubApiError({ kind: 'not_found', status: 404 }))
       setStatus('error')
       return
@@ -58,6 +71,7 @@ export function App() {
     setPageError(null)
     setFailedPageUrl(null)
     setLoadingMore(false)
+    setFilters(DEFAULT_REPO_FILTERS)
     setRateLimitWarning(isDifferentDuringLimit)
     setStatus('loading')
 
@@ -85,6 +99,12 @@ export function App() {
   async function handleSubmit(event) {
     event.preventDefault()
     await runLookup(usernameInput)
+  }
+
+  function handlePreviewSample() {
+    setUsernameInput('aafreenm7')
+    setActiveView('dashboard')
+    void runLookup('aafreenm7')
   }
 
   async function handleRetryRepos() {
@@ -147,220 +167,337 @@ export function App() {
     usernameInput.trim().toLowerCase() !== submittedUsername.toLowerCase()
   const showPaginationControl = Boolean(nextUrl || failedPageUrl)
 
+  const languageOptions = extractLanguageOptions(repos)
+  const activeFilters = hasActiveRepoFilters(filters)
+  const visibleRepos = filterAndSortRepos(repos, filters)
+
   return (
-    <main className="app-shell">
-      <header className="lookup-header">
-        <h1 className="app-title">{UI_COPY.idleHeading}</h1>
-        <p className="app-subtitle">{UI_COPY.idleBody}</p>
-
-        <form className="lookup-form" onSubmit={handleSubmit} noValidate>
-          <label className="sr-only" htmlFor="github-username">
-            GitHub username
-          </label>
-          <input
-            id="github-username"
-            name="username"
-            type="text"
-            className="lookup-input"
-            value={usernameInput}
-            onChange={(event) => setUsernameInput(event.target.value)}
-            placeholder="e.g. aafreenm7"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button type="submit" className="primary-button" disabled={status === 'loading'}>
-            {UI_COPY.primaryCta}
-          </button>
-        </form>
-
-        {(showSharedLimitHint || rateLimitWarning) && (
-          <p className="shared-limit-note" role="status" aria-live="polite">
-            <span className="status-badge">Notice</span> GitHub&apos;s unauthenticated API limit is shared across lookups, so searching a different username may still be limited.
-          </p>
-        )}
-      </header>
-
-      <div className="status-region" role="status" aria-live="polite">
-        {status === 'loading' && (
-          <p className="status-banner">
-            <span className="status-badge">Loading</span> {UI_COPY.initialLoading}
-          </p>
-        )}
-        {status === 'error' && lookupError && (
-          <div className="status-banner status-banner--error">
-            <p className="status-message">
-              <span className="status-badge status-badge--error">Error</span> {lookupPresentation.message}
-            </p>
-            {lookupPresentation.meta && (
-              <p className="status-meta">{lookupPresentation.meta}</p>
-            )}
-            {lookupError.kind !== 'not_found' && (
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => runLookup(submittedUsername || usernameInput)}
-                disabled={lookupRetryBlocked}
-              >
-                Retry search
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {profile && (
-        <section className="profile-summary" aria-label="GitHub profile summary">
-          <div className="profile-avatar-wrap">
-            {profile.avatarUrl ? (
-              <img
-                className="profile-avatar"
-                src={profile.avatarUrl}
-                alt={`${profile.name || profile.login} avatar`}
-                width="64"
-                height="64"
-              />
-            ) : (
-              <div className="profile-initials" aria-hidden="true">
-                {getProfileInitials(profile.name, profile.login)}
-              </div>
-            )}
-          </div>
-          <div className="profile-details">
-            {profile.name && <h2 className="profile-name">{profile.name}</h2>}
-            <p className="profile-login">@{profile.login}</p>
-            {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-            <a
-              className="profile-link"
-              href={profile.htmlUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View ${profile.login} profile on GitHub`}
+    <div className="app-frame">
+      <nav className="top-nav" aria-label="Primary navigation">
+        <div className="top-nav-inner">
+          <span className="brand-wordmark">PortFlow</span>
+          <div className="nav-tabs">
+            <button
+              type="button"
+              className={activeView === 'overview' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'overview' ? 'page' : undefined}
+              onClick={() => setActiveView('overview')}
             >
-              {UI_COPY.profileExternalLink}
-            </a>
+              {UI_COPY.navOverview}
+            </button>
+            <button
+              type="button"
+              className={activeView === 'dashboard' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'dashboard' ? 'page' : undefined}
+              onClick={() => setActiveView('dashboard')}
+            >
+              {UI_COPY.navDashboard}
+            </button>
           </div>
-        </section>
-      )}
+        </div>
+      </nav>
 
-      {profile && status === 'loaded' && (
-        <section className="repo-section" aria-label="Public repositories">
-          {repoError ? (
-            <div className="status-banner status-banner--error" role="status" aria-live="polite">
-              <p className="status-message">
-                <span className="status-badge status-badge--error">Error</span> {repoPresentation.message}
-              </p>
-              {repoPresentation.meta && (
-                <p className="status-meta">{repoPresentation.meta}</p>
+      <main className="app-shell">
+        {activeView === 'overview' ? (
+          <OverviewPage
+            onOpenDashboard={() => setActiveView('dashboard')}
+            onPreviewSample={handlePreviewSample}
+          />
+        ) : (
+          <>
+            <header className="lookup-header">
+              <h1 className="app-title">{UI_COPY.idleHeading}</h1>
+              <p className="app-subtitle">{UI_COPY.dashboardIdleBody}</p>
+
+              <form className="lookup-form" onSubmit={handleSubmit} noValidate>
+                <label className="sr-only" htmlFor="github-username">
+                  GitHub username
+                </label>
+                <input
+                  id="github-username"
+                  name="username"
+                  type="text"
+                  className="lookup-input"
+                  value={usernameInput}
+                  onChange={(event) => setUsernameInput(event.target.value)}
+                  placeholder="e.g. aafreenm7"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <button type="submit" className="primary-button" disabled={status === 'loading'}>
+                  {UI_COPY.dashboardPrimaryCta}
+                </button>
+              </form>
+
+              {(showSharedLimitHint || rateLimitWarning) && (
+                <p className="shared-limit-note" role="status" aria-live="polite">
+                  <span className="status-badge">Notice</span> GitHub&apos;s unauthenticated API limit is shared across lookups, so searching a different username may still be limited.
+                </p>
               )}
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={handleRetryRepos}
-                disabled={repoLoading || repoRetryBlocked}
-              >
-                {repoLoading ? UI_COPY.laterPageLoading : UI_COPY.laterPageRetryCta}
-              </button>
-            </div>
-          ) : repos.length === 0 ? (
-            <div className="empty-state">
-              <h2 className="empty-heading">{UI_COPY.emptyHeading}</h2>
-              <p className="empty-body">{UI_COPY.emptyBody}</p>
-            </div>
-          ) : (
-            <>
-              <ul className="repo-grid">
-                {repos.map((repo) => (
-                  <li key={repo.id} className="repo-card">
-                    <div className="repo-card-header">
-                      <h3 className="repo-name">
-                        {repo.htmlUrl ? (
-                          <a
-                            className="repo-link"
-                            href={repo.htmlUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {repo.name}
-                          </a>
-                        ) : (
-                          repo.name
-                        )}
-                      </h3>
-                    </div>
+            </header>
 
-                    {repo.description && (
-                      <p className="repo-description">{repo.description}</p>
-                    )}
-
-                    <div className="repo-meta">
-                      {repo.language && (
-                        <span className="repo-language">{repo.language}</span>
-                      )}
-                      {repo.homepage && (
-                        <a
-                          className="demo-link"
-                          href={repo.homepage}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Live demo for ${repo.name}`}
-                        >
-                          {UI_COPY.demoRepoLink}
-                        </a>
-                      )}
-                    </div>
-
-                    {repo.topics.length > 0 && (
-                      <ul className="repo-topics" aria-label="Topics">
-                        {repo.topics.map((topic) => (
-                          <li key={topic} className="topic-chip">
-                            {topic}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-
-              {showPaginationControl && (
-                <div className="pagination-controls">
-                  {pageError && (
-                    <div
-                      className="status-banner status-banner--error pagination-error"
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <p className="status-message">
-                        <span className="status-badge status-badge--error">Error</span> {pagePresentation.message}
-                      </p>
-                      {pagePresentation.meta && (
-                        <p className="status-meta">{pagePresentation.meta}</p>
-                      )}
-                    </div>
+            <div className="status-region" role="status" aria-live="polite">
+              {status === 'loading' && (
+                <p className="status-banner">
+                  <span className="status-badge">Loading</span> {UI_COPY.initialLoading}
+                </p>
+              )}
+              {status === 'error' && lookupError && (
+                <div className="status-banner status-banner--error">
+                  <p className="status-message">
+                    <span className="status-badge status-badge--error">Error</span> {lookupPresentation.message}
+                  </p>
+                  {lookupPresentation.meta && (
+                    <p className="status-meta">{lookupPresentation.meta}</p>
                   )}
-                  <button
-                    type="button"
-                    className={
-                      pageError
-                        ? 'secondary-button pagination-button'
-                        : 'primary-button pagination-button'
-                    }
-                    onClick={handleLoadPage}
-                    disabled={loadingMore || (Boolean(pageError) && pageRetryBlocked)}
-                  >
-                    {loadingMore
-                      ? UI_COPY.laterPageLoading
-                      : pageError
-                        ? UI_COPY.laterPageRetryCta
-                        : UI_COPY.loadMoreCta}
-                  </button>
+                  {lookupError.kind !== 'not_found' && (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => runLookup(submittedUsername || usernameInput)}
+                      disabled={lookupRetryBlocked}
+                    >
+                      Retry search
+                    </button>
+                  )}
                 </div>
               )}
-            </>
-          )}
-        </section>
-      )}
-    </main>
+            </div>
+
+            {profile && (
+              <section className="profile-summary" aria-label="GitHub profile summary">
+                <div className="profile-avatar-wrap">
+                  {profile.avatarUrl ? (
+                    <img
+                      className="profile-avatar"
+                      src={profile.avatarUrl}
+                      alt={`${profile.name || profile.login} avatar`}
+                      width="64"
+                      height="64"
+                    />
+                  ) : (
+                    <div className="profile-initials" aria-hidden="true">
+                      {getProfileInitials(profile.name, profile.login)}
+                    </div>
+                  )}
+                </div>
+                <div className="profile-details">
+                  {profile.name && <h2 className="profile-name">{profile.name}</h2>}
+                  <p className="profile-login">@{profile.login}</p>
+                  {profile.bio && <p className="profile-bio">{profile.bio}</p>}
+                  <a
+                    className="profile-link"
+                    href={profile.htmlUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${profile.login} profile on GitHub`}
+                  >
+                    {UI_COPY.profileExternalLink}
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {profile && status === 'loaded' && (
+              <section className="repo-section" aria-label="Public repositories">
+                {repoError ? (
+                  <div className="status-banner status-banner--error" role="status" aria-live="polite">
+                    <p className="status-message">
+                      <span className="status-badge status-badge--error">Error</span> {repoPresentation.message}
+                    </p>
+                    {repoPresentation.meta && (
+                      <p className="status-meta">{repoPresentation.meta}</p>
+                    )}
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={handleRetryRepos}
+                      disabled={repoLoading || repoRetryBlocked}
+                    >
+                      {repoLoading ? UI_COPY.laterPageLoading : UI_COPY.laterPageRetryCta}
+                    </button>
+                  </div>
+                ) : repos.length === 0 ? (
+                  <div className="empty-state">
+                    <h2 className="empty-heading">{UI_COPY.emptyHeading}</h2>
+                    <p className="empty-body">{UI_COPY.emptyBody}</p>
+                  </div>
+                ) : (
+                  <>
+                    <DashboardToolbar
+                      filters={filters}
+                      languages={languageOptions}
+                      hasActiveFilters={activeFilters}
+                      onQueryChange={(query) =>
+                        setFilters((current) => ({ ...current, query }))
+                      }
+                      onLanguageChange={(language) =>
+                        setFilters((current) => ({ ...current, language }))
+                      }
+                      onToggleDemoOnly={() =>
+                        setFilters((current) => ({
+                          ...current,
+                          hasDemoOnly: !current.hasDemoOnly,
+                        }))
+                      }
+                      onSortChange={(sortBy) =>
+                        setFilters((current) => ({ ...current, sortBy }))
+                      }
+                      onClearTopic={() =>
+                        setFilters((current) => ({ ...current, topic: '' }))
+                      }
+                      onClearFilters={() => setFilters(DEFAULT_REPO_FILTERS)}
+                    />
+
+                    {activeFilters && nextUrl && (
+                      <p className="filter-pagination-hint" role="status" aria-live="polite">
+                        {UI_COPY.unloadedPagesHint}
+                      </p>
+                    )}
+
+                    {visibleRepos.length === 0 ? (
+                      <div className="empty-state" role="status" aria-live="polite">
+                        <h2 className="empty-heading">{UI_COPY.emptyFilteredHeading}</h2>
+                        <p className="empty-body">{UI_COPY.emptyFilteredBody}</p>
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={() => setFilters(DEFAULT_REPO_FILTERS)}
+                        >
+                          {UI_COPY.clearFiltersCta}
+                        </button>
+                      </div>
+                    ) : (
+                      <ul className="repo-grid">
+                        {visibleRepos.map((repo) => {
+                          const updatedDate = formatRepoUpdatedDate(repo.updatedAt)
+                          return (
+                            <li key={repo.id} className="repo-card">
+                              <div className="repo-card-header">
+                                <h3 className="repo-name">
+                                  {repo.htmlUrl ? (
+                                    <a
+                                      className="repo-link"
+                                      href={repo.htmlUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      {repo.name}
+                                    </a>
+                                  ) : (
+                                    repo.name
+                                  )}
+                                </h3>
+                              </div>
+
+                              {repo.description && (
+                                <p className="repo-description">{repo.description}</p>
+                              )}
+
+                              <div className="repo-meta">
+                                {repo.language && (
+                                  <span className="repo-language">{repo.language}</span>
+                                )}
+                                {repo.stargazersCount > 0 && (
+                                  <span className="repo-stars">
+                                    ★ {repo.stargazersCount}
+                                  </span>
+                                )}
+                                {updatedDate && (
+                                  <span className="repo-updated">
+                                    Updated {updatedDate}
+                                  </span>
+                                )}
+                                {repo.homepage && (
+                                  <a
+                                    className="demo-link"
+                                    href={repo.homepage}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Live demo for ${repo.name}`}
+                                  >
+                                    {UI_COPY.demoRepoLink}
+                                  </a>
+                                )}
+                              </div>
+
+                              {repo.topics.length > 0 && (
+                                <ul className="repo-topics" aria-label="Topics">
+                                  {repo.topics.map((topic) => {
+                                    const isSelectedTopic =
+                                      filters.topic.toLowerCase() === topic.toLowerCase()
+                                    return (
+                                      <li key={topic}>
+                                        <button
+                                          type="button"
+                                          className={
+                                            isSelectedTopic
+                                              ? 'topic-chip topic-chip--button topic-chip--active'
+                                              : 'topic-chip topic-chip--button'
+                                          }
+                                          aria-pressed={isSelectedTopic}
+                                          onClick={() =>
+                                            setFilters((current) => ({
+                                              ...current,
+                                              topic: toggleTopicFilter(current.topic, topic),
+                                            }))
+                                          }
+                                        >
+                                          {topic}
+                                        </button>
+                                      </li>
+                                    )
+                                  })}
+                                </ul>
+                              )}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+
+                    {showPaginationControl && (
+                      <div className="pagination-controls">
+                        {pageError && (
+                          <div
+                            className="status-banner status-banner--error pagination-error"
+                            role="status"
+                            aria-live="polite"
+                          >
+                            <p className="status-message">
+                              <span className="status-badge status-badge--error">Error</span> {pagePresentation.message}
+                            </p>
+                            {pagePresentation.meta && (
+                              <p className="status-meta">{pagePresentation.meta}</p>
+                            )}
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className={
+                            pageError
+                              ? 'secondary-button pagination-button'
+                              : 'primary-button pagination-button'
+                          }
+                          onClick={handleLoadPage}
+                          disabled={loadingMore || (Boolean(pageError) && pageRetryBlocked)}
+                        >
+                          {loadingMore
+                            ? UI_COPY.laterPageLoading
+                            : pageError
+                              ? UI_COPY.laterPageRetryCta
+                              : UI_COPY.loadMoreCta}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
   )
 }
 

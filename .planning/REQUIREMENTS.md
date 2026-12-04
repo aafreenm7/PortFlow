@@ -17,9 +17,9 @@ The initial release follows the eight stages supplied in the project brief. Init
 
 ### Frontend
 
-- [ ] **UI-01**: Landing page explains that PortFlow synchronizes existing portfolios and GitHub profile READMEs rather than building portfolio websites.
-- [ ] **UI-02**: Developer dashboard displays repository cards and supports searching, filtering, and sorting the fetched repositories.
-- [ ] **UI-03**: Landing page and dashboard remain usable across mobile, tablet, and desktop sizes and use the specified charcoal, restrained-border, clear-typography visual direction.
+- [x] **UI-01**: Landing page explains that PortFlow synchronizes existing portfolios and GitHub profile READMEs rather than building portfolio websites.
+- [x] **UI-02**: Developer dashboard displays repository cards and supports searching, filtering, and sorting the fetched repositories.
+- [x] **UI-03**: Landing page and dashboard remain usable across mobile, tablet, and desktop sizes and use the specified charcoal, restrained-border, clear-typography visual direction.
 
 ### Project Management
 
@@ -139,9 +139,9 @@ These criteria apply to verification of the mapped phases. External destination 
 | GHUB-03 | Phase 1 - GitHub Integration | Complete |
 | GHUB-04 | Phase 1 - GitHub Integration | Complete |
 | GHUB-05 | Phase 1 - GitHub Integration | Complete |
-| UI-01 | Phase 2 - Premium Frontend | Pending |
-| UI-02 | Phase 2 - Premium Frontend | Pending |
-| UI-03 | Phase 2 - Premium Frontend | Pending |
+| UI-01 | Phase 2 - Premium Frontend | Complete |
+| UI-02 | Phase 2 - Premium Frontend | Complete |
+| UI-03 | Phase 2 - Premium Frontend | Complete |
 | PM-01 | Phase 3 - Project Management | Pending |
 | PM-02 | Phase 3 - Project Management | Pending |
 | PM-03 | Phase 3 - Project Management | Pending |

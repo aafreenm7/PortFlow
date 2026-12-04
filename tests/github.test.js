@@ -58,7 +58,7 @@ describe('URL and field normalization', () => {
     })
   })
 
-  it('normalizeRepo exposes primary language, topics, GitHub URL, and safe homepage only', () => {
+  it('normalizeRepo exposes primary language, topics, GitHub URL, safe homepage, updatedAt, and stargazersCount only', () => {
     const repo = normalizeRepo({
       id: 101,
       name: 'portflow',
@@ -67,6 +67,8 @@ describe('URL and field normalization', () => {
       topics: ['react', 'github', ''],
       html_url: 'https://github.com/aafreenm7/portflow',
       homepage: 'https://portflow.example.com',
+      updated_at: '2026-12-04T10:00:00Z',
+      stargazers_count: 27,
       languages_url: 'https://api.github.com/repos/aafreenm7/portflow/languages',
     })
 
@@ -78,6 +80,8 @@ describe('URL and field normalization', () => {
       topics: ['react', 'github'],
       htmlUrl: 'https://github.com/aafreenm7/portflow',
       homepage: 'https://portflow.example.com/',
+      updatedAt: '2026-12-04T10:00:00Z',
+      stargazersCount: 27,
     })
 
     const unsafeRepo = normalizeRepo({
@@ -92,6 +96,8 @@ describe('URL and field normalization', () => {
 
     assert.equal(unsafeRepo.homepage, null)
     assert.deepEqual(unsafeRepo.topics, [])
+    assert.equal(unsafeRepo.updatedAt, null)
+    assert.equal(unsafeRepo.stargazersCount, 0)
   })
 })
 
@@ -583,5 +589,62 @@ describe('UI-SPEC contract, responsive styles, and security regression scan (Pla
     assert.equal(/rel="noopener noreferrer"/.test(appSource), true)
     assert.equal(/role="status"/.test(appSource), true)
     assert.equal(/aria-live="polite"/.test(appSource), true)
+  })
+})
+
+describe('Phase 2 UI-SPEC styling, typography, accessibility, and scope-boundary checks (02-02)', () => {
+  const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+
+  it('exports all Phase 2 UI_COPY constants matching 02-UI-SPEC.md', () => {
+    assert.equal(UI_COPY.navOverview, 'Overview')
+    assert.equal(UI_COPY.navDashboard, 'Dashboard')
+    assert.equal(UI_COPY.landingOpenDashboard, 'Open Dashboard')
+    assert.equal(UI_COPY.landingPreviewSample, 'Preview with aafreenm7')
+    assert.equal(UI_COPY.landingHeroHeading, 'Sync your existing portfolio and GitHub README')
+    assert.match(UI_COPY.landingHeroBody, /without building a new site/i)
+    assert.equal(UI_COPY.dashboardPrimaryCta, 'Search profile')
+    assert.equal(UI_COPY.clearFiltersCta, 'Clear filters')
+    assert.equal(UI_COPY.emptyFilteredHeading, 'No matching repositories')
+  })
+
+  it('CSS enforces Phase 2 nav, overview, toolbar, 4-size typography, and reduced-motion rules', () => {
+    const indexCss = readFileSync(join(projectRoot, 'src', 'index.css'), 'utf8')
+    const appCss = readFileSync(join(projectRoot, 'src', 'App.css'), 'utf8')
+    const combinedCss = `${indexCss}\n${appCss}`
+
+    assert.match(appCss, /\.top-nav\b/)
+    assert.match(appCss, /\.overview-hero\b/)
+    assert.match(appCss, /\.workflow-grid\b/)
+    assert.match(appCss, /\.dashboard-toolbar\b/)
+    assert.match(appCss, /\.toggle-button\b/)
+    assert.match(appCss, /\.topic-chip--button\b/)
+    assert.match(combinedCss, /prefers-reduced-motion:\s*reduce/)
+
+    const fontSizes = [...combinedCss.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1]))
+    assert.ok(fontSizes.length > 0)
+    for (const size of fontSizes) {
+      assert.ok([14, 16, 20, 28].includes(size), `Unexpected font-size ${size}px in CSS`)
+    }
+  })
+
+  it('components enforce aria-current, aria-pressed, and zero localStorage or Phase 3+ write leakage', () => {
+    const srcFiles = collectFiles(join(projectRoot, 'src'), ['.js', '.jsx'])
+    for (const filePath of srcFiles) {
+      const content = readFileSync(filePath, 'utf8')
+      assert.equal(
+        /\blocalStorage\b/.test(content),
+        false,
+        `Found Phase 3+ localStorage usage in ${filePath}`,
+      )
+    }
+
+    const appSource = readFileSync(join(projectRoot, 'src', 'App.jsx'), 'utf8')
+    const toolbarSource = readFileSync(join(projectRoot, 'src', 'components', 'DashboardToolbar.jsx'), 'utf8')
+    const overviewSource = readFileSync(join(projectRoot, 'src', 'components', 'OverviewPage.jsx'), 'utf8')
+
+    assert.equal(/aria-current=/.test(appSource), true)
+    assert.equal(/aria-pressed=/.test(toolbarSource), true)
+    assert.equal(/aria-pressed=/.test(appSource), true)
+    assert.equal(/useEffect\s*\(/.test(overviewSource), false)
   })
 })

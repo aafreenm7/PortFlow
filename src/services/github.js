@@ -9,8 +9,24 @@ const API_HEADERS = Object.freeze({
 
 export const UI_COPY = Object.freeze({
   primaryCta: 'Search',
+  navOverview: 'Overview',
+  navDashboard: 'Dashboard',
+  landingOpenDashboard: 'Open Dashboard',
+  landingPreviewSample: 'Preview with aafreenm7',
+  landingHeroHeading: 'Sync your existing portfolio and GitHub README',
+  landingHeroBody:
+    'PortFlow connects your public GitHub projects to the portfolio website and profile README you already own — without building a new site or touching unrelated content.',
+  dashboardPrimaryCta: 'Search profile',
   idleHeading: 'Find a GitHub profile',
   idleBody: 'Enter a public GitHub username to view profile details and repositories.',
+  dashboardIdleBody:
+    'Enter a public GitHub username to browse, search, filter, and sort repositories.',
+  clearFiltersCta: 'Clear filters',
+  emptyFilteredHeading: 'No matching repositories',
+  emptyFilteredBody:
+    'No loaded repositories match your search or filters. Clear filters to show all loaded projects.',
+  unloadedPagesHint:
+    'More repositories are available on GitHub — use Load More below to include additional pages in search and filters.',
   initialLoading: 'Loading GitHub profile…',
   emptyHeading: 'No public repositories',
   emptyBody: 'This profile has no public repositories to display.',
@@ -105,6 +121,10 @@ export function normalizeRepo(raw) {
     ? raw.topics.map((topic) => (typeof topic === 'string' ? topic.trim() : '')).filter(Boolean)
     : []
 
+  const rawStars = Number(raw.stargazers_count)
+  const stargazersCount =
+    Number.isFinite(rawStars) && rawStars >= 0 ? Math.trunc(rawStars) : 0
+
   return {
     id: raw.id,
     name: cleanOptionalText(raw.name) ?? 'Untitled repository',
@@ -113,6 +133,8 @@ export function normalizeRepo(raw) {
     topics,
     htmlUrl: safeHttpsUrl(raw.html_url),
     homepage: safeHttpsUrl(raw.homepage),
+    updatedAt: cleanOptionalText(raw.updated_at),
+    stargazersCount,
   }
 }
 
