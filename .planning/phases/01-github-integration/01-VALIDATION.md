@@ -1,9 +1,9 @@
 ---
 phase: "01"
 slug: "github-integration"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: partial
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-04"
 ---
 
@@ -17,11 +17,11 @@ created: "2026-12-04"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Node built-in `node:test` (add focused tests in Wave 0) |
-| **Config file** | None; add an `npm test` script to `package.json` |
+| **Framework** | Node built-in `node:test` |
+| **Config file** | None (`"test": "node --test"` in `package.json`) |
 | **Quick run command** | `node --test` |
 | **Full suite command** | `npm test` |
-| **Estimated runtime** | ~5 seconds |
+| **Estimated runtime** | ~0.15 seconds |
 
 Phase 1 remains a browser-only React/Vite client. No database, backend, authentication, or new test dependency is needed.
 
@@ -31,7 +31,7 @@ Phase 1 remains a browser-only React/Vite client. No database, backend, authenti
 
 - **After every task commit:** Run `node --test` and `npm run lint`
 - **After every plan wave:** Run `npm test`, `npm run lint`, and `npm run build`
-- **Before `/gsd-verify-work`:** Full suite must be green
+- **Before `/gsd-verify-work`:** Full suite must be green (`19/19` passing)
 - **Max feedback latency:** 10 seconds
 
 ---
@@ -40,11 +40,10 @@ Phase 1 remains a browser-only React/Vite client. No database, backend, authenti
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| Pending plan assignment | TBD | TBD | GHUB-01 | TBD | No authorization header; only public profile data is rendered | Unit + live browser smoke | `node --test` with mocked fetch | ❌ Wave 0 | ⬜ pending |
-| Pending plan assignment | TBD | TBD | GHUB-02 | TBD | Later-page failure preserves prior data and retries only that page | Unit + browser smoke | `node --test` with multi-page fixtures | ❌ Wave 0 | ⬜ pending |
-| Pending plan assignment | TBD | TBD | GHUB-03 | TBD | Render primary language only; no per-repository language calls | Unit + browser smoke | `node --test` with repository fixtures | ❌ Wave 0 | ⬜ pending |
-| Pending plan assignment | TBD | TBD | GHUB-04 | TBD | Distinguish invalid user, rate limit, HTTP, timeout, and network errors | Unit + user-state check | `node --test` with mocked status/header/network cases | ❌ Wave 0 | ⬜ pending |
-| Pending plan assignment | TBD | TBD | GHUB-05 | TBD | No token, Authorization header, or write request in source or bundle | Source review + build artifact scan | `npm run build` | ❌ Wave 0 | ⬜ pending |
+| 01-01-01 | 01 | 1 | GHUB-01, GHUB-03, GHUB-05 | T-01-01, T-01-02, T-01-03, T-01-SC | Unauthenticated `GET` with `credentials: 'omit'`, safe HTTPS links, primary language only, no `/languages` | Unit + build + lint | `npm test && npm run lint && npm run build` | ✅ `tests/github.test.js` | ✅ green |
+| 01-01-02 | 01 | 1 | GHUB-01, GHUB-04 | T-01-01, T-01-02 | Distinct `404`, `403`/`429` UTC reset, network/timeout, and repo-only error states; profile preserved on repo failure | Unit + lint | `npm test && npm run lint` | ✅ `tests/github.test.js` | ✅ green |
+| 01-02-01 | 02 | 2 | GHUB-02, GHUB-04 | T-01-04, T-01-05 | `Link: rel="next"` origin validated to `api.github.com`; first-seen ID deduplication; failed-page-only retry | Unit + lint | `npm test && npm run lint` | ✅ `tests/github.test.js` | ✅ green |
+| 01-02-02 | 02 | 2 | GHUB-03, GHUB-05 | T-01-05, T-01-06, T-01-SC | Charcoal UI-SPEC copy/CSS contract, no `dangerouslySetInnerHTML`, no secrets/`Authorization`/non-GET/`/languages`/`/contents` in `src/` or `dist/` | Unit + bundle scan + build + lint | `npm run build && npm test && npm run lint` | ✅ `tests/github.test.js` | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -52,9 +51,9 @@ Phase 1 remains a browser-only React/Vite client. No database, backend, authenti
 
 ## Wave 0 Requirements
 
-- [ ] Add focused `node:test` fixtures for profile mapping, status classification, Link parsing, ID deduplication, primary-language metadata, and failed-page retry.
-- [ ] Add an `npm test` script without adding a test package.
-- [ ] Include a source/bundle check for credentials and non-GET requests in the plan's verification tasks.
+- [x] Add focused `node:test` fixtures for profile mapping, status classification, Link parsing, ID deduplication, primary-language metadata, and failed-page retry (`tests/github.test.js`).
+- [x] Add an `npm test` script without adding a test package (`package.json`).
+- [x] Include a source/bundle check for credentials and non-GET requests in the plan's verification tasks (`tests/github.test.js`).
 
 ---
 
@@ -62,18 +61,18 @@ Phase 1 remains a browser-only React/Vite client. No database, backend, authenti
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Live lookup returns actual public GitHub data | GHUB-01, GHUB-02 | The test must confirm real external data rather than fixtures | Run the built app, look up `aafreenm7`, and confirm profile and repository results are returned by GitHub. |
-| Browser contains no GitHub write credential or destination write | GHUB-05 | Verify the shipped browser path and request behavior | Inspect the client source and production bundle; confirm requests are public GETs with no token or Authorization header. |
+| Live lookup returns actual public GitHub data | GHUB-01, GHUB-02 | The test must confirm real external data rather than fixtures | Run `npm run dev`, look up `aafreenm7`, and confirm profile and repository results are returned by GitHub (`01-UAT.md`). |
+| Narrow 320px layout and live network/bundle boundary | GHUB-05 | Verify rendered 320px wrapping and live browser requests | Inspect Network tab (public GETs only, no token/Authorization) and test 320px width (`01-UAT.md`). |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** automated-verified (manual UAT pending in `01-UAT.md`)

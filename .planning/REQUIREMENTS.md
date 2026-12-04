@@ -9,11 +9,11 @@ The initial release follows the eight stages supplied in the project brief. Init
 
 ### GitHub Integration
 
-- [ ] **GHUB-01**: Developer can look up a GitHub profile using any valid GitHub username and see real profile information from the GitHub REST API.
-- [ ] **GHUB-02**: Developer can browse all public repositories for a username, including results across API pages without duplicate or missing entries.
-- [ ] **GHUB-03**: Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them.
-- [ ] **GHUB-04**: Developer receives a clear, actionable error for an invalid username, network failure, or GitHub API limit/error response.
-- [ ] **GHUB-05**: Public repository browsing works without placing a GitHub access token in frontend code.
+- [x] **GHUB-01**: Developer can look up a GitHub profile using any valid GitHub username and see real profile information from the GitHub REST API.
+- [x] **GHUB-02**: Developer can browse all public repositories for a username, including results across API pages without duplicate or missing entries.
+- [x] **GHUB-03**: Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them.
+- [x] **GHUB-04**: Developer receives a clear, actionable error for an invalid username, network failure, or GitHub API limit/error response.
+- [x] **GHUB-05**: Public repository browsing works without placing a GitHub access token in frontend code.
 
 ### Frontend
 
@@ -134,11 +134,11 @@ These criteria apply to verification of the mapped phases. External destination 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GHUB-01 | Phase 1 - GitHub Integration | Pending |
-| GHUB-02 | Phase 1 - GitHub Integration | Pending |
-| GHUB-03 | Phase 1 - GitHub Integration | Pending |
-| GHUB-04 | Phase 1 - GitHub Integration | Pending |
-| GHUB-05 | Phase 1 - GitHub Integration | Pending |
+| GHUB-01 | Phase 1 - GitHub Integration | Complete |
+| GHUB-02 | Phase 1 - GitHub Integration | Complete |
+| GHUB-03 | Phase 1 - GitHub Integration | Complete |
+| GHUB-04 | Phase 1 - GitHub Integration | Complete |
+| GHUB-05 | Phase 1 - GitHub Integration | Complete |
 | UI-01 | Phase 2 - Premium Frontend | Pending |
 | UI-02 | Phase 2 - Premium Frontend | Pending |
 | UI-03 | Phase 2 - Premium Frontend | Pending |

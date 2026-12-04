@@ -6,7 +6,7 @@ PortFlow progresses from live public GitHub discovery through a premium responsi
 
 ## Phases
 
-- [ ] **Phase 1: GitHub Integration** - Establish live, read-only public GitHub discovery.
+- [x] **Phase 1: GitHub Integration** - Establish live, read-only public GitHub discovery. (completed 2026-12-04)
 - [ ] **Phase 2: Premium Frontend** - Deliver a polished, responsive repository experience.
 - [ ] **Phase 3: Project Management** - Build selection, customization, persistence, preview, and export.
 - [ ] **Phase 4: Portfolio Integration** - Generate design-preserving data for existing portfolios.
@@ -35,11 +35,11 @@ PortFlow progresses from live public GitHub discovery through a premium responsi
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Trace explicit username search and actionable initial/error states (Wave 1)
+- [x] 01-01-PLAN.md — Trace explicit username search and actionable initial/error states (Wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Add on-demand Link pagination, responsive UI-SPEC states, and security checks (Wave 2)
+- [x] 01-02-PLAN.md — Add on-demand Link pagination, responsive UI-SPEC states, and security checks (Wave 2)
 
 **UI hint**: yes
 
@@ -156,7 +156,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. GitHub Integration | 0/2 | Planned    |  |
+| 1. GitHub Integration | 2/2 | Human verification needed | - |
 | 2. Premium Frontend | 0/0 | Not started | - |
 | 3. Project Management | 0/0 | Not started | - |
 | 4. Portfolio Integration | 0/0 | Not started | - |
