@@ -156,25 +156,43 @@ When HTTP status and reset metadata are available, append `Status: {status}` and
 
 ## UI Considerations
 
-Applicable state considerations resolved: 12 covered, 2 backstop, 0 unresolved
+Applicable state considerations: 24 resolved (20 explicit, 4 backstop, 0 unresolved). Surface kinds were confirmed by the user.
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| loading | initial profile/repository fetch | ✅ covered | Replace prior results immediately and show `Loading GitHub profile…` with accessible live-region status |
-| loading | later-page Load More | ✅ covered | Label changes to `Loading…`, the control disables, and existing cards remain visible |
-| empty | no public repositories | ✅ covered | Valid profile plus documented `No public repositories` state |
-| empty | no optional description/language/topics/demo | ✅ covered | Omit only unavailable metadata; never substitute placeholders |
-| error | invalid username, 404 | ✅ covered | Preserve submitted input and use the invalid-username copy |
-| error | network/timeout/CORS failure | ✅ covered | Preserve submitted input and use the network-failure copy plus manual retry |
-| error | HTTP/API failure | ✅ covered | Use actionable API/error copy and retain no stale success content |
-| error | primary rate limit | ✅ covered | Plain-language copy, status, UTC reset when known, and manual retry timing |
-| partial | later-page failure | ✅ covered | Preserve loaded repositories and retry only the failed page |
-| partial | profile success before repository failure | ✅ covered | Render profile only and show repository-specific error; do not infer a valid empty repository list |
-| overflow | long username, name, description, topics | ✅ covered | Wrap text and let cards grow; never create horizontal page overflow |
-| overflow | repository list | ✅ covered | Append cards into the responsive grid and keep scroll position |
-| zero-one-many | profile/repository states | ✅ covered | Render idle, profile-only, 1 repository, many repositories, and valid no-repository outcomes distinctly |
-| long-text | repository names/descriptions/bios | 🧪 backstop | Backstop verification: search for an extremely long valid repository name and bio and confirm card/header growth without overlap |
-| responsiveness | mobile/tablet/desktop | 🧪 backstop | Backstop verification: test 320px, 768px, and 1120px widths for no horizontal overflow and 44px actions |
+### E1 — Username search form and status copy
+
+- **empty (resolved; explicit):** Before a username is submitted, show the idle heading and guidance; keep the labeled input and submit action available.
+- **loading (resolved; explicit):** After explicit submit, clear prior results, retain the submitted username, and announce initial loading in a polite status region.
+- **error (resolved; explicit):** Show the appropriate plain-language invalid-user, network, API, or rate-limit error; preserve input and include provider status/reset only when supplied.
+- **partial (resolved; explicit):** Keep partial username input visible; trim only for validation/submission and retain the entered value after failure.
+- **overflow (resolved; explicit):** Constrain the search form to the page width; long invalid input must not cause horizontal page overflow.
+- **long-text (resolved; backstop):** `{ statement: "At 320px, test a long invalid username with error copy; verify fields and status remain visible without overlap or page overflow.", verification: backstop }`
+
+### E2 — Profile summary
+
+- **empty (resolved; explicit):** Before profile data succeeds, render no placeholder profile fields; show only the idle or loading state outside the summary.
+- **loading (resolved; explicit):** While fetching a profile, do not retain another user's profile; show the current lookup's loading status.
+- **error (resolved; explicit):** If profile retrieval fails, omit profile content and show the matching actionable error while keeping the search form available.
+- **populated (resolved; explicit):** On success, show avatar or initials, display name, username, optional bio, and a safe external GitHub profile link.
+- **partial (resolved; explicit):** Omit missing optional fields; if profile succeeds but repositories fail, retain the profile and show a repository-specific error.
+- **overflow (resolved; explicit):** Wrap long names and bios within the page shell without overflowing the profile summary.
+- **long-text (resolved; backstop):** `{ statement: "Test an unusually long display name and bio; verify wrapping/reflow without overlap or horizontal overflow.", verification: backstop }`
+
+### E3 — Repository cards and list
+
+- **empty (resolved; explicit):** A valid profile with no public repositories shows the documented no-repositories message, not an API error.
+- **loading (resolved; explicit):** Show initial repository loading; during later-page loading keep existing cards visible and disable the loading control.
+- **error (resolved; explicit):** A failed first repository request shows an actionable error distinct from empty success; later failures preserve prior cards.
+- **populated (resolved; explicit):** Render repository cards in the specified order with available name, GitHub link, description, primary language, topics, and demo URL.
+- **partial (resolved; explicit):** Omit unavailable optional metadata; on a later-page failure preserve loaded cards and offer retry for only the failed page.
+- **overflow (resolved; explicit):** Use a responsive card grid, wrap long metadata, keep content within the viewport, and preserve scroll position when appending.
+- **zero-one-many (resolved; explicit):** Show a dedicated empty state for zero, one card for one, and a consistent grid for many; omit loaded/total counts.
+- **long-text (resolved; backstop):** `{ statement: "At 320px, test long repository names, descriptions, and topics; verify wrapping without overlap or horizontal overflow.", verification: backstop }`
+
+### E4 — Load More and Retry controls
+
+- **loading (resolved; explicit):** While a next-page request is active, change the control label to `Loading…` and disable it.
+- **error (resolved; explicit):** On next-page failure preserve prior cards and offer retry for the same failed URL; hide the control when no next link remains.
+- **long-text (resolved; backstop):** `{ statement: "At narrow viewport widths, verify Load More and Retry labels remain visible without expanding beyond the list container.", verification: backstop }`
 
 ---
 
