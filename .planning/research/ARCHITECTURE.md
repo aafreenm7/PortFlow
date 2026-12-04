@@ -1,8 +1,8 @@
 # Architecture Patterns
 
-**Domain:** No-backend GitHub portfolio synchronization  
-**Project:** PortFlow  
-**Researched:** 2026-12-04  
+**Domain:** No-backend GitHub portfolio synchronization
+**Project:** PortFlow
+**Researched:** 2026-12-04
 **Overall confidence:** MEDIUM — recommendations are grounded in the project brief and current GitHub documentation; no external destination has been authorized or tested.
 
 ## Recommended Architecture

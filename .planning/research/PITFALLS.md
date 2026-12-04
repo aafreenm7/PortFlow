@@ -1,8 +1,8 @@
 # Domain Pitfalls
 
-**Domain:** GitHub-backed portfolio synchronization and GitHub Actions automation  
-**Project:** PortFlow  
-**Researched:** 2026-12-04  
+**Domain:** GitHub-backed portfolio synchronization and GitHub Actions automation
+**Project:** PortFlow
+**Researched:** 2026-12-04
 **Evidence confidence:** LOW per the research source classifier for webfetch, although the platform behaviors below are drawn from linked official GitHub documentation. Recommendations about PortFlow's marker convention, adapters, and opt-in flow are product-specific design guidance, not GitHub guarantees.
 
 ## Scope and Roadmap Assumptions
