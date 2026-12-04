@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portflow.dev/schemas/projects.schema.json",
+  "title": "PortFlow Standardized Projects Document",
+  "description": "Versioned, design-preserving project data contract shared between PortFlow UI, portfolio adapters, and GitHub Actions synchronization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectCount", "projects"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "sourceUsername": {
+      "type": "string",
+      "minLength": 1
+    },
+    "projectCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "repoName",
+          "customTitle",
+          "customDescription",
+          "htmlUrl",
+          "technologies",
+          "topics",
+          "featured",
+          "visible",
+          "order",
+          "stargazersCount"
+        ],
+        "properties": {
+          "id": {
+            "type": ["integer", "string"]
+          },
+          "repoName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "customTitle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "customDescription": {
+            "type": "string"
+          },
+          "htmlUrl": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "homepage": {
+            "type": ["string", "null"],
+            "pattern": "^https://"
+          },
+          "language": {
+            "type": ["string", "null"]
+          },
+          "technologies": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "topics": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "thumbnailUrl": {
+            "type": ["string", "null"],
+            "pattern": "^https://"
+          },
+          "demoVideoUrl": {
+            "type": ["string", "null"],
+            "pattern": "^https://"
+          },
+          "gifUrl": {
+            "type": ["string", "null"],
+            "pattern": "^https://"
+          },
+          "mediaType": {
+            "type": ["string", "null"],
+            "enum": ["video", "gif", "thumbnail", null]
+          },
+          "featured": { "type": "boolean" },
+          "visible": { "type": "boolean" },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": ["string", "null"]
+          },
+          "stargazersCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -20,10 +20,34 @@ import {
 } from './services/repoFilters.js'
 import { OverviewPage } from './components/OverviewPage.jsx'
 import { DashboardToolbar } from './components/DashboardToolbar.jsx'
+import { ProjectsWorkspace } from './components/ProjectsWorkspace.jsx'
+import { PortfolioWorkspace } from './components/PortfolioWorkspace.jsx'
+import { ProfileReadmeWorkspace } from './components/ProfileReadmeWorkspace.jsx'
+import { AutomationWorkspace } from './components/AutomationWorkspace.jsx'
+import {
+  clearSelectedProjects,
+  loadCuratedProjects,
+  mergeSyncedRepositories,
+  moveProjectOrder,
+  resetProjectOverrides,
+  saveCuratedProjects,
+  selectMultipleProjects,
+  toggleProjectSelection,
+  updateProjectOverride,
+} from './services/projectStore.js'
+import {
+  loadIntegrationConfig,
+  saveIntegrationConfig,
+} from './services/integrationConfig.js'
 import './App.css'
 
 export function App() {
   const [activeView, setActiveView] = useState('overview')
+  const [curatedProjects, setCuratedProjects] = useState(() => loadCuratedProjects().projects)
+  const [savedSourceUsername, setSavedSourceUsername] = useState(
+    () => loadCuratedProjects().sourceUsername,
+  )
+  const [integrationConfig, setIntegrationConfig] = useState(() => loadIntegrationConfig())
   const [usernameInput, setUsernameInput] = useState('')
   const [submittedUsername, setSubmittedUsername] = useState('')
   const [status, setStatus] = useState('idle')
@@ -81,6 +105,11 @@ export function App() {
       setRepos(result.repos)
       setNextUrl(result.nextUrl)
       setRepoError(result.repoError)
+      setSavedSourceUsername(result.profile.login)
+      updateCuratedProjects(
+        (current) => mergeSyncedRepositories(current, result.repos),
+        result.profile.login,
+      )
       setStatus('loaded')
     } catch (error) {
       setProfile(null)
@@ -116,6 +145,7 @@ export function App() {
       const result = await fetchGitHubRepos(submittedUsername)
       setRepos(result.repos)
       setNextUrl(result.nextUrl)
+      updateCuratedProjects((current) => mergeSyncedRepositories(current, result.repos))
     } catch (error) {
       setRepoError(
         error instanceof GitHubApiError
@@ -136,7 +166,11 @@ export function App() {
     setPageError(null)
     try {
       const result = await fetchGitHubReposPage(targetPageUrl)
-      setRepos((current) => appendUniqueRepos(current, result.repos))
+      setRepos((current) => {
+        const merged = appendUniqueRepos(current, result.repos)
+        updateCuratedProjects((selected) => mergeSyncedRepositories(selected, merged))
+        return merged
+      })
       setNextUrl(result.nextUrl)
       setFailedPageUrl(null)
     } catch (error) {
@@ -167,9 +201,33 @@ export function App() {
     usernameInput.trim().toLowerCase() !== submittedUsername.toLowerCase()
   const showPaginationControl = Boolean(nextUrl || failedPageUrl)
 
+  function updateCuratedProjects(updater, nextSourceUsername = savedSourceUsername) {
+    setCuratedProjects((current) => {
+      const next = typeof updater === 'function' ? updater(current) : updater
+      saveCuratedProjects({
+        projects: next,
+        sourceUsername: nextSourceUsername,
+      })
+      return next
+    })
+  }
+
+  function updateIntegrationSection(section, nextValue) {
+    setIntegrationConfig((current) => {
+      const updated = {
+        ...current,
+        [section]: nextValue,
+      }
+      saveIntegrationConfig(updated)
+      return updated
+    })
+  }
+
   const languageOptions = extractLanguageOptions(repos)
   const activeFilters = hasActiveRepoFilters(filters)
   const visibleRepos = filterAndSortRepos(repos, filters)
+  const curatedIds = new Set(curatedProjects.map((project) => project.id))
+  const reposById = new Map(repos.map((repo) => [repo.id, repo]))
 
   return (
     <div className="app-frame">
@@ -193,6 +251,38 @@ export function App() {
             >
               {UI_COPY.navDashboard}
             </button>
+            <button
+              type="button"
+              className={activeView === 'projects' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'projects' ? 'page' : undefined}
+              onClick={() => setActiveView('projects')}
+            >
+              {UI_COPY.navProjects} ({curatedProjects.length})
+            </button>
+            <button
+              type="button"
+              className={activeView === 'portfolio' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'portfolio' ? 'page' : undefined}
+              onClick={() => setActiveView('portfolio')}
+            >
+              {UI_COPY.navPortfolio}
+            </button>
+            <button
+              type="button"
+              className={activeView === 'readme' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'readme' ? 'page' : undefined}
+              onClick={() => setActiveView('readme')}
+            >
+              {UI_COPY.navReadme}
+            </button>
+            <button
+              type="button"
+              className={activeView === 'automation' ? 'nav-tab nav-tab--active' : 'nav-tab'}
+              aria-current={activeView === 'automation' ? 'page' : undefined}
+              onClick={() => setActiveView('automation')}
+            >
+              {UI_COPY.navAutomation}
+            </button>
           </div>
         </div>
       </nav>
@@ -202,6 +292,54 @@ export function App() {
           <OverviewPage
             onOpenDashboard={() => setActiveView('dashboard')}
             onPreviewSample={handlePreviewSample}
+          />
+        ) : activeView === 'projects' ? (
+          <ProjectsWorkspace
+            projects={curatedProjects}
+            reposById={reposById}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onUpdateProject={(projectId, patch) =>
+              updateCuratedProjects((current) => updateProjectOverride(current, projectId, patch))
+            }
+            onResetProject={(projectId, sourceRepo) =>
+              updateCuratedProjects((current) => resetProjectOverrides(current, projectId, sourceRepo))
+            }
+            onMoveProject={(projectId, direction) =>
+              updateCuratedProjects((current) => moveProjectOrder(current, projectId, direction))
+            }
+            onRemoveProject={(projectId) =>
+              updateCuratedProjects((current) => current.filter((item) => item.id !== projectId))
+            }
+            onClearAll={() => updateCuratedProjects(clearSelectedProjects())}
+            onOpenDashboard={() => setActiveView('dashboard')}
+          />
+        ) : activeView === 'portfolio' ? (
+          <PortfolioWorkspace
+            config={integrationConfig.portfolio}
+            onChangeConfig={(nextPortfolio) => updateIntegrationSection('portfolio', nextPortfolio)}
+            curatedProjects={curatedProjects}
+            availableRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'readme' ? (
+          <ProfileReadmeWorkspace
+            config={integrationConfig.readme}
+            onChangeConfig={(nextReadme) => updateIntegrationSection('readme', nextReadme)}
+            curatedProjects={curatedProjects}
+            defaultUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'automation' ? (
+          <AutomationWorkspace
+            integrationConfig={integrationConfig}
+            onChangeAutomation={(nextAuto) => updateIntegrationSection('automation', nextAuto)}
+            loadedRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenPortfolio={() => setActiveView('portfolio')}
+            onOpenReadme={() => setActiveView('readme')}
           />
         ) : (
           <>
@@ -275,7 +413,35 @@ export function App() {
                       width="64"
                       height="64"
                     />
-                  ) : (
+                  ) : activeView === 'portfolio' ? (
+          <PortfolioWorkspace
+            config={integrationConfig.portfolio}
+            onChangeConfig={(nextPortfolio) => updateIntegrationSection('portfolio', nextPortfolio)}
+            curatedProjects={curatedProjects}
+            availableRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'readme' ? (
+          <ProfileReadmeWorkspace
+            config={integrationConfig.readme}
+            onChangeConfig={(nextReadme) => updateIntegrationSection('readme', nextReadme)}
+            curatedProjects={curatedProjects}
+            defaultUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'automation' ? (
+          <AutomationWorkspace
+            integrationConfig={integrationConfig}
+            onChangeAutomation={(nextAuto) => updateIntegrationSection('automation', nextAuto)}
+            loadedRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenPortfolio={() => setActiveView('portfolio')}
+            onOpenReadme={() => setActiveView('readme')}
+          />
+        ) : (
                     <div className="profile-initials" aria-hidden="true">
                       {getProfileInitials(profile.name, profile.login)}
                     </div>
@@ -322,7 +488,35 @@ export function App() {
                     <h2 className="empty-heading">{UI_COPY.emptyHeading}</h2>
                     <p className="empty-body">{UI_COPY.emptyBody}</p>
                   </div>
-                ) : (
+                ) : activeView === 'portfolio' ? (
+          <PortfolioWorkspace
+            config={integrationConfig.portfolio}
+            onChangeConfig={(nextPortfolio) => updateIntegrationSection('portfolio', nextPortfolio)}
+            curatedProjects={curatedProjects}
+            availableRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'readme' ? (
+          <ProfileReadmeWorkspace
+            config={integrationConfig.readme}
+            onChangeConfig={(nextReadme) => updateIntegrationSection('readme', nextReadme)}
+            curatedProjects={curatedProjects}
+            defaultUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'automation' ? (
+          <AutomationWorkspace
+            integrationConfig={integrationConfig}
+            onChangeAutomation={(nextAuto) => updateIntegrationSection('automation', nextAuto)}
+            loadedRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenPortfolio={() => setActiveView('portfolio')}
+            onOpenReadme={() => setActiveView('readme')}
+          />
+        ) : (
                   <>
                     <DashboardToolbar
                       filters={filters}
@@ -349,6 +543,42 @@ export function App() {
                       onClearFilters={() => setFilters(DEFAULT_REPO_FILTERS)}
                     />
 
+                    <div className="selection-bar" aria-label="Project selection controls">
+                      <span className="selection-summary">
+                        {curatedProjects.length} {curatedProjects.length === 1 ? 'project' : 'projects'} selected for portfolio
+                      </span>
+                      <div className="selection-bar-actions">
+                        <button
+                          type="button"
+                          className="secondary-button compact-btn"
+                          onClick={() =>
+                            updateCuratedProjects((current) =>
+                              selectMultipleProjects(current, visibleRepos),
+                            )
+                          }
+                          disabled={visibleRepos.length === 0}
+                        >
+                          Select visible ({visibleRepos.length})
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-button compact-btn"
+                          onClick={() => setActiveView('projects')}
+                        >
+                          Manage selected ({curatedProjects.length})
+                        </button>
+                        {curatedProjects.length > 0 && (
+                          <button
+                            type="button"
+                            className="secondary-button compact-btn"
+                            onClick={() => updateCuratedProjects(clearSelectedProjects())}
+                          >
+                            Clear selection
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
                     {activeFilters && nextUrl && (
                       <p className="filter-pagination-hint" role="status" aria-live="polite">
                         {UI_COPY.unloadedPagesHint}
@@ -367,10 +597,39 @@ export function App() {
                           {UI_COPY.clearFiltersCta}
                         </button>
                       </div>
-                    ) : (
+                    ) : activeView === 'portfolio' ? (
+          <PortfolioWorkspace
+            config={integrationConfig.portfolio}
+            onChangeConfig={(nextPortfolio) => updateIntegrationSection('portfolio', nextPortfolio)}
+            curatedProjects={curatedProjects}
+            availableRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'readme' ? (
+          <ProfileReadmeWorkspace
+            config={integrationConfig.readme}
+            onChangeConfig={(nextReadme) => updateIntegrationSection('readme', nextReadme)}
+            curatedProjects={curatedProjects}
+            defaultUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'automation' ? (
+          <AutomationWorkspace
+            integrationConfig={integrationConfig}
+            onChangeAutomation={(nextAuto) => updateIntegrationSection('automation', nextAuto)}
+            loadedRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenPortfolio={() => setActiveView('portfolio')}
+            onOpenReadme={() => setActiveView('readme')}
+          />
+        ) : (
                       <ul className="repo-grid">
                         {visibleRepos.map((repo) => {
                           const updatedDate = formatRepoUpdatedDate(repo.updatedAt)
+                          const isSelected = curatedIds.has(repo.id)
                           return (
                             <li key={repo.id} className="repo-card">
                               <div className="repo-card-header">
@@ -384,10 +643,54 @@ export function App() {
                                     >
                                       {repo.name}
                                     </a>
-                                  ) : (
+                                  ) : activeView === 'portfolio' ? (
+          <PortfolioWorkspace
+            config={integrationConfig.portfolio}
+            onChangeConfig={(nextPortfolio) => updateIntegrationSection('portfolio', nextPortfolio)}
+            curatedProjects={curatedProjects}
+            availableRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'readme' ? (
+          <ProfileReadmeWorkspace
+            config={integrationConfig.readme}
+            onChangeConfig={(nextReadme) => updateIntegrationSection('readme', nextReadme)}
+            curatedProjects={curatedProjects}
+            defaultUsername={profile?.login || savedSourceUsername}
+            onOpenProjects={() => setActiveView('projects')}
+            onOpenAutomation={() => setActiveView('automation')}
+          />
+        ) : activeView === 'automation' ? (
+          <AutomationWorkspace
+            integrationConfig={integrationConfig}
+            onChangeAutomation={(nextAuto) => updateIntegrationSection('automation', nextAuto)}
+            loadedRepos={repos}
+            sourceUsername={profile?.login || savedSourceUsername}
+            onOpenPortfolio={() => setActiveView('portfolio')}
+            onOpenReadme={() => setActiveView('readme')}
+          />
+        ) : (
                                     repo.name
                                   )}
                                 </h3>
+                                <button
+                                  type="button"
+                                  className={
+                                    isSelected
+                                      ? 'toggle-button toggle-button--active repo-select-button'
+                                      : 'toggle-button repo-select-button'
+                                  }
+                                  aria-pressed={isSelected}
+                                  onClick={() =>
+                                    updateCuratedProjects((current) =>
+                                      toggleProjectSelection(current, repo),
+                                    )
+                                  }
+                                >
+                                  {isSelected ? 'Selected' : 'Select'}
+                                </button>
                               </div>
 
                               {repo.description && (

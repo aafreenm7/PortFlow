@@ -81,7 +81,17 @@ Plans:
   3. Refreshing the browser restores the saved selection, overrides, and order.
   4. Export produces valid JSON containing the current selected project state.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [x] 03-01-PLAN.md — Canonical project schema and localStorage curation store (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 03-02-PLAN.md — Projects workspace, Dashboard selection controls, and JSON export (Wave 2)
+
 **UI hint**: yes
 
 ### Phase 4: Portfolio Integration
@@ -97,7 +107,17 @@ Plans:
   3. Fixture or preview verification shows that unrelated portfolio content and the original visual structure remain unchanged.
   4. External portfolio writes require explicit approval and no write occurs during read-only or dry-run use.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [x] 04-01-PLAN.md — Schema, design-preserving framework adapters, and read-only repo inspector (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 04-02-PLAN.md — Portfolio workspace UI, manual/connected opt-in preview, and security scan (Wave 2)
+
 **UI hint**: yes
 
 ### Phase 5: GitHub Profile Integration
@@ -114,7 +134,16 @@ Plans:
   4. Malformed or ambiguous markers fail safely and do not trigger a README rewrite.
   5. Before any README write, the developer sees a pre-write preview or diff and explicitly approves it.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [x] 05-01-PLAN.md — Marker safety engine, GFM layout generators, and unit tests (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 05-02-PLAN.md — Profile README workspace UI, preview/diff, and security scan (Wave 2)
 
 ### Phase 6: Automatic Synchronization
 
@@ -130,7 +159,16 @@ Plans:
   4. Credentials remain outside frontend code and automation has only the permissions required for configured writes.
   5. Repeated synchronization with unchanged destinations creates no commit or unnecessary destination change.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [x] 06-01-PLAN.md — Python stdlib sync engine, eligibility/idempotence logic, schemas, workflow, and unittest suite (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 06-02-PLAN.md — Automation workspace UI, config/workflow generators, docs, and end-to-end verification (Wave 2)
 
 ### Phase 7: Demo Videos
 
@@ -168,9 +206,9 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. GitHub Integration | 2/2 | Human verification needed | - |
 | 2. Premium Frontend | 2/2 | Human verification needed | - |
-| 3. Project Management | 0/0 | Not started | - |
-| 4. Portfolio Integration | 0/0 | Not started | - |
-| 5. GitHub Profile Integration | 0/0 | Not started | - |
-| 6. Automatic Synchronization | 0/0 | Not started | - |
+| 3. Project Management | 2/2 | Human verification needed | - |
+| 4. Portfolio Integration | 2/2 | Human verification needed | - |
+| 5. GitHub Profile Integration | 2/2 | Human verification needed | - |
+| 6. Automatic Synchronization | 2/2 | Human verification needed | - |
 | 7. Demo Videos | 0/0 | Not started | - |
 | 8. Public Release | 0/0 | Not started | - |

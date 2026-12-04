@@ -23,31 +23,31 @@ The initial release follows the eight stages supplied in the project brief. Init
 
 ### Project Management
 
-- [ ] **PM-01**: Developer can select and deselect repositories for a project listing.
-- [ ] **PM-02**: Developer can customize each selected project's title, description, and technologies.
-- [ ] **PM-03**: Developer can reorder selected projects and preview the resulting listing before export or synchronization.
-- [ ] **PM-04**: Selected repositories, customizations, and order persist across browser refresh using localStorage.
-- [ ] **PM-05**: Developer can export the current project configuration as valid JSON.
+- [x] **PM-01**: Developer can select and deselect repositories for a project listing.
+- [x] **PM-02**: Developer can customize each selected project's title, description, and technologies.
+- [x] **PM-03**: Developer can reorder selected projects and preview the resulting listing before export or synchronization.
+- [x] **PM-04**: Selected repositories, customizations, and order persist across browser refresh using localStorage.
+- [x] **PM-05**: Developer can export the current project configuration as valid JSON.
 
 ### Portfolio Integration
 
-- [ ] **PORT-01**: PortFlow generates structured project data from the selected and customized repository list.
-- [ ] **PORT-02**: Developer can use a customizable integration template to fit generated project data into an existing portfolio.
-- [ ] **PORT-03**: Portfolio integration preserves the existing site's design and unrelated content.
+- [x] **PORT-01**: PortFlow generates structured project data from the selected and customized repository list.
+- [x] **PORT-02**: Developer can use a customizable integration template to fit generated project data into an existing portfolio.
+- [x] **PORT-03**: Portfolio integration preserves the existing site's design and unrelated content.
 
 ### GitHub Profile Integration
 
-- [ ] **README-01**: Developer can generate project listings inside a designated projects section of a GitHub profile README.
-- [ ] **README-02**: Updating the designated README section preserves all content outside it and produces no changes when generated content is already current.
+- [x] **README-01**: Developer can generate project listings inside a designated projects section of a GitHub profile README.
+- [x] **README-02**: Updating the designated README section preserves all content outside it and produces no changes when generated content is already current.
 
 ### Automatic Synchronization
 
-- [ ] **SYNC-01**: Developer can configure a GitHub topic such as `portfolio` to identify repositories eligible for automatic inclusion.
-- [ ] **SYNC-02**: Developer can manually include or exclude individual repositories from synchronization.
-- [ ] **SYNC-03**: After explicitly opting in and completing setup, eligible projects can be synchronized to both the configured portfolio and GitHub profile README.
-- [ ] **SYNC-04**: Python and GitHub Actions detect newly created eligible repositories and run the configured synchronization.
-- [ ] **SYNC-05**: A repeated synchronization with no destination changes does not create an unnecessary commit.
-- [ ] **SYNC-06**: Synchronization credentials remain outside frontend code and use the least access required by the configured automation.
+- [x] **SYNC-01**: Developer can configure a GitHub topic such as `portfolio` to identify repositories eligible for automatic inclusion.
+- [x] **SYNC-02**: Developer can manually include or exclude individual repositories from synchronization.
+- [x] **SYNC-03**: After explicitly opting in and completing setup, eligible projects can be synchronized to both the configured portfolio and GitHub profile README.
+- [x] **SYNC-04**: Python and GitHub Actions detect newly created eligible repositories and run the configured synchronization.
+- [x] **SYNC-05**: A repeated synchronization with no destination changes does not create an unnecessary commit.
+- [x] **SYNC-06**: Synchronization credentials remain outside frontend code and use the least access required by the configured automation.
 
 ### Demo Media
 
@@ -142,22 +142,22 @@ These criteria apply to verification of the mapped phases. External destination 
 | UI-01 | Phase 2 - Premium Frontend | Complete |
 | UI-02 | Phase 2 - Premium Frontend | Complete |
 | UI-03 | Phase 2 - Premium Frontend | Complete |
-| PM-01 | Phase 3 - Project Management | Pending |
-| PM-02 | Phase 3 - Project Management | Pending |
-| PM-03 | Phase 3 - Project Management | Pending |
-| PM-04 | Phase 3 - Project Management | Pending |
-| PM-05 | Phase 3 - Project Management | Pending |
-| PORT-01 | Phase 4 - Portfolio Integration | Pending |
-| PORT-02 | Phase 4 - Portfolio Integration | Pending |
-| PORT-03 | Phase 4 - Portfolio Integration | Pending |
-| README-01 | Phase 5 - GitHub Profile Integration | Pending |
-| README-02 | Phase 5 - GitHub Profile Integration | Pending |
-| SYNC-01 | Phase 6 - Automatic Synchronization | Pending |
-| SYNC-02 | Phase 6 - Automatic Synchronization | Pending |
-| SYNC-03 | Phase 6 - Automatic Synchronization | Pending |
-| SYNC-04 | Phase 6 - Automatic Synchronization | Pending |
-| SYNC-05 | Phase 6 - Automatic Synchronization | Pending |
-| SYNC-06 | Phase 6 - Automatic Synchronization | Pending |
+| PM-01 | Phase 3 - Project Management | Complete |
+| PM-02 | Phase 3 - Project Management | Complete |
+| PM-03 | Phase 3 - Project Management | Complete |
+| PM-04 | Phase 3 - Project Management | Complete |
+| PM-05 | Phase 3 - Project Management | Complete |
+| PORT-01 | Phase 4 - Portfolio Integration | Complete |
+| PORT-02 | Phase 4 - Portfolio Integration | Complete |
+| PORT-03 | Phase 4 - Portfolio Integration | Complete |
+| README-01 | Phase 5 - GitHub Profile Integration | Complete |
+| README-02 | Phase 5 - GitHub Profile Integration | Complete |
+| SYNC-01 | Phase 6 - Automatic Synchronization | Complete |
+| SYNC-02 | Phase 6 - Automatic Synchronization | Complete |
+| SYNC-03 | Phase 6 - Automatic Synchronization | Complete |
+| SYNC-04 | Phase 6 - Automatic Synchronization | Complete |
+| SYNC-05 | Phase 6 - Automatic Synchronization | Complete |
+| SYNC-06 | Phase 6 - Automatic Synchronization | Complete |
 | DEMO-01 | Phase 7 - Demo Videos | Pending |
 | DEMO-02 | Phase 7 - Demo Videos | Pending |
 | DEMO-03 | Phase 7 - Demo Videos | Pending |

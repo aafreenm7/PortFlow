@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "githubUsername": "your-github-username",
+  "explicitOptIn": false,
+  "scheduleCron": "0 */6 * * *",
+  "archivePolicy": "preserve",
+  "rules": {
+    "inclusionTopic": "portfolio",
+    "includedRepos": [],
+    "excludedRepos": [
+      "your-github-username/your-github-username",
+      "your-github-username/portfolio"
+    ],
+    "excludeForks": true,
+    "excludeArchived": true,
+    "excludePrivate": true
+  },
+  "destinations": {
+    "portfolio": {
+      "enabled": true,
+      "repo": "your-github-username/portfolio",
+      "branch": "main",
+      "dataPath": "projects.json",
+      "preferPullRequest": false
+    },
+    "readme": {
+      "enabled": true,
+      "repo": "your-github-username/your-github-username",
+      "branch": "main",
+      "layout": "compact",
+      "heading": "Featured Projects",
+      "maxProjects": 6,
+      "showTechnologies": true,
+      "showDemoLinks": true,
+      "showThumbnails": false,
+      "allowInsertMarkers": false
+    }
+  }
+}

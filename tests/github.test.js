@@ -627,15 +627,27 @@ describe('Phase 2 UI-SPEC styling, typography, accessibility, and scope-boundary
     }
   })
 
-  it('components enforce aria-current, aria-pressed, and zero localStorage or Phase 3+ write leakage', () => {
+  it('components enforce aria-current, aria-pressed, and zero credential persistence across localStorage or sessionStorage', () => {
     const srcFiles = collectFiles(join(projectRoot, 'src'), ['.js', '.jsx'])
     for (const filePath of srcFiles) {
       const content = readFileSync(filePath, 'utf8')
       assert.equal(
-        /\blocalStorage\b/.test(content),
+        /\bsessionStorage\b/.test(content),
         false,
-        `Found Phase 3+ localStorage usage in ${filePath}`,
+        `Found forbidden sessionStorage usage in ${filePath}`,
       )
+      if (/\blocalStorage\b/.test(content)) {
+        assert.match(
+          filePath,
+          /(projectStore|integrationConfig)\.js$/,
+          `localStorage should be isolated to non-credential config stores (${filePath})`,
+        )
+        assert.equal(
+          /setItem\([^)]*(token|secret|password|pat|auth)/i.test(content),
+          false,
+          `Found credential-shaped localStorage key in ${filePath}`,
+        )
+      }
     }
 
     const appSource = readFileSync(join(projectRoot, 'src', 'App.jsx'), 'utf8')

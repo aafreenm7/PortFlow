@@ -1,0 +1,62 @@
+name: PortFlow Project Synchronization
+
+on:
+  schedule:
+    # GitHub Actions cron triggers are queued on a best-effort basis and may run
+    # several minutes after the configured hour. New repos sync on the next scheduled
+    # or manual run, not instantaneously on repository creation.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview changes without committing (true = dry-run, false = apply)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      config_path:
+        description: 'Path to PortFlow config JSON'
+        required: false
+        default: 'portflow.config.json'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sync-portflow:
+    name: Synchronize Portfolio & Profile README
+    runs-on: ubuntu-latest
+    # Runs only when explicitly triggered manually or when repository variable
+    # PORTFLOW_SYNC_ENABLED is explicitly set to 'true' by the repository owner.
+    if: github.event_name == 'workflow_dispatch' || vars.PORTFLOW_SYNC_ENABLED == 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run PortFlow synchronizer
+        env:
+          # Note: Built-in GITHUB_TOKEN is scoped to THIS repository only.
+          # To update separate portfolio or username/username repositories, configure
+          # repository secret PORTFLOW_SYNC_TOKEN with fine-grained Contents read/write
+          # scoped strictly to those target repositories. Never log tokens.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PORTFLOW_SYNC_TOKEN: ${{ secrets.PORTFLOW_SYNC_TOKEN }}
+        run: |
+          CONFIG_PATH="${{ inputs.config_path || 'portflow.config.json' }}"
+          if [ ! -f "$CONFIG_PATH" ]; then
+            echo "Config file '$CONFIG_PATH' not found; skipping cleanly."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/sync_projects.py --config "$CONFIG_PATH"
+          else
+            python scripts/sync_projects.py --config "$CONFIG_PATH" --apply
+          fi
