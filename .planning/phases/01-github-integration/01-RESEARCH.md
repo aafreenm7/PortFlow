@@ -34,7 +34,7 @@ Search, filtering, sorting controls, the premium dashboard design, project selec
 |----|-------------|------------------|
 | GHUB-01 | Developer can look up a GitHub profile using any valid GitHub username and see real profile information from the GitHub REST API. [VERIFIED: `.planning/REQUIREMENTS.md:12` — “Developer can look up a GitHub profile using any valid GitHub username and see real profile information from the GitHub REST API.”] | `GET /users/{username}`, profile fields and 404 handling; real read-only live smoke check. [CITED: https://docs.github.com/en/rest/users/users] |
 | GHUB-02 | Developer can browse all public repositories for a username, including results across API pages without duplicate or missing entries. [VERIFIED: `.planning/REQUIREMENTS.md:13` — “Developer can browse all public repositories for a username, including results across API pages without duplicate or missing entries.”] | Follow GitHub's `Link` `rel="next"` URL on Load More; append by repository ID and test multi-page fixtures. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] |
-| GHUB-03 | Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them. [VERIFIED: `.planning/REQUIREMENTS.md:14` — “Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them.”] | Repo list fields include name, description, `html_url`, `homepage`, primary `language`, and topics; use the per-repository languages endpoint for the full language map. [CITED: https://docs.github.com/en/rest/repos/repos] |
+| GHUB-03 | Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them. [VERIFIED: `.planning/REQUIREMENTS.md:14` — “Each repository exposes its name, description, languages, topics, GitHub URL, and live demo URL when GitHub provides them.”] | Use the repository response's primary `language` field, plus name, description, `html_url`, `homepage`, and topics. The user selected primary language only; do not call the per-repository languages endpoint in Phase 1. [CITED: https://docs.github.com/en/rest/repos/repos] |
 | GHUB-04 | Developer receives a clear, actionable error for an invalid username, network failure, or GitHub API limit/error response. [VERIFIED: `.planning/REQUIREMENTS.md:15` — “Developer receives a clear, actionable error for an invalid username, network failure, or GitHub API limit/error response.”] | Separate 404, primary/secondary rate limits, other HTTP failures, timeout, and network/CORS errors; validate with mocked responses and a live invalid-name check. [CITED: https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api] |
 | GHUB-05 | Public repository browsing works without placing a GitHub access token in frontend code. [VERIFIED: `.planning/REQUIREMENTS.md:16` — “Public repository browsing works without placing a GitHub access token in frontend code.”] | Use unauthenticated GET-only requests, no Authorization header, no backend or write flow; review source and built bundle. [VERIFIED: live unauthenticated GET probe] |
 </phase_requirements>
@@ -49,9 +49,9 @@ Search, filtering, sorting controls, the premium dashboard design, project selec
 
 Use the existing React/Vite client to make unauthenticated, read-only `GET` requests directly to GitHub's REST API. The public user endpoint is `GET /users/{username}`; the user's repository endpoint is `GET /users/{username}/repos`. GitHub's docs describe the public profile response and repository payload fields needed for identity, repository links, descriptions, topics, and the optional `homepage` demo URL. [CITED: https://docs.github.com/en/rest/users/users] [CITED: https://docs.github.com/en/rest/repos/repos]
 
-Follow the response `Link` header rather than calculating page URLs, because the locked UX requests 12-item, on-demand pages and GitHub's API controls the next URL. The repo list includes a single primary `language` field; the full language breakdown requires one `GET /repos/{owner}/{repo}/languages` call per repo. That extra request volume is the main design cost and rate-limit risk. GitHub's current unauthenticated primary limit is 60 requests per hour per originating IP. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [CITED: https://docs.github.com/en/rest/repos/repos] [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
+Follow the response `Link` header rather than calculating page URLs, because the locked UX requests 12-item, on-demand pages and GitHub's API controls the next URL. The repo list includes a primary `language` field. The user explicitly chose to display that field only; a full language breakdown would require one `GET /repos/{owner}/{repo}/languages` call per repo and is outside this phase. GitHub's current unauthenticated primary limit is 60 requests per hour per originating IP. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [CITED: https://docs.github.com/en/rest/repos/repos] [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
 
-**Primary recommendation:** Keep the phase browser-only and GET-only; use native `fetch`, a small API service module, explicit response/status classification, Link-driven pagination, and no new dependency or credential. Treat page fetch plus language enrichment as one view of a repository batch, preserve existing data if later-page retrieval fails, and never represent a failed/partial response as a successful empty result. [CITED: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch] [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [VERIFIED: live unauthenticated GitHub GET and response headers]
+**Primary recommendation:** Keep the phase browser-only and GET-only; use native `fetch`, a small API service module, explicit response/status classification, Link-driven pagination, and no new dependency or credential. Use the repository list response directly, preserve existing data if later-page retrieval fails, and never represent a failed/partial response as a successful empty result. [CITED: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch] [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [VERIFIED: live unauthenticated GitHub GET and response headers]
 
 ## Architectural Responsibility Map
 
@@ -59,7 +59,7 @@ Follow the response `Link` header rather than calculating page URLs, because the
 |------------|-------------|----------------|-----------|
 | Explicit username submit and loading/error presentation | Browser / Client | — | The locked flow is an interactive React UI and no server is in Phase 1. [VERIFIED: `.planning/phases/01-github-integration/01-CONTEXT.md:17-20` — “Start a lookup only after an explicit Search action” and “Clear the previous user's results as soon as a new username is submitted.”] |
 | Public profile and repository reads | Browser / Client | GitHub REST API | Public REST endpoints support the required GET operations; no authenticated browser credential is needed. [CITED: https://docs.github.com/en/rest/users/users] [CITED: https://docs.github.com/en/rest/repos/repos] |
-| Pagination, normalization, language enrichment | Browser / Client | GitHub REST API | Client follows `Link`, maps response fields, and enriches listed repos from their language URLs; GitHub owns the API response shape. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [CITED: https://docs.github.com/en/rest/repos/repos] |
+| Pagination and normalization | Browser / Client | GitHub REST API | Client follows `Link` and maps fields from the repository response, including the primary language; GitHub owns the API response shape. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [CITED: https://docs.github.com/en/rest/repos/repos] |
 | Destination writes or credential storage | Out of scope | — | The phase boundary excludes portfolio/README writes and write credentials. [VERIFIED: `.planning/phases/01-github-integration/01-CONTEXT.md:9` — “Keep this phase read-only: it does not write to a portfolio or GitHub profile README and does not expose write credentials.”] |
 
 ## Standard Stack
@@ -73,7 +73,7 @@ Follow the response `Link` header rather than calculating page URLs, because the
 | Vite | 8.4.1 installed | Dev server and static production build | Preserve the existing Vite setup; official docs describe its dev server and production build. **`vite` [WARNING: flagged as suspicious — verify before using.]** Its registry publication is only two days before this research; it is already in the project and the current build passed, but any fresh install/update needs a human verification checkpoint. `[VERIFIED: package.json:28 — \`"vite": "^8.4.0"\`; installed version checked with \`npm ls\`]` [CITED: https://vite.dev/guide/] [SUS: gsd-tools package-legitimacy, published 2026-12-02] |
 | JavaScript + JSX + CSS | Existing | App and UI implementation | Preserve the existing language and style approach; no TypeScript conversion or UI framework is needed for this read-only scope. `[VERIFIED: package.json:5 — \`"type": "module"\`; package.json:13-14 — \`"react": "^19.3.1"\`, \`"react-dom": "^19.3.1"\`]` [CITED: https://react.dev/learn] |
 | Browser `fetch` | Platform API | Unauthenticated HTTP GETs | Native Fetch is promise-based and supports inspecting status, headers, and JSON without another HTTP package. [CITED: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch] |
-| GitHub REST API | REST API version `2026-03-10` | Public profile, repository listing, languages | Use GitHub's documented API version header and public endpoints. Version `2026-03-10` is currently supported; without a version header GitHub defaults to `2022-11-28`. [CITED: https://docs.github.com/en/rest/about-the-rest-api/api-versions] |
+| GitHub REST API | REST API version `2026-03-10` | Public profile and repository listing | Use GitHub's documented API version header and public endpoints. Version `2026-03-10` is currently supported; without a version header GitHub defaults to `2022-11-28`. [CITED: https://docs.github.com/en/rest/about-the-rest-api/api-versions] |
 
 ### Supporting
 
@@ -122,7 +122,6 @@ Developer submits Search / presses Enter
        200 -> profile summary
   -> GET /users/{username}/repos?per_page=12&sort=updated&type=owner
        -> normalize list fields (name, description, topics, html_url, homepage)
-       -> GET each repository's /languages endpoint
        -> render initial repository batch
        -> click Load More -> GET exact Link rel="next" URL
             success -> dedupe by repository ID, append, retain scroll position
@@ -208,7 +207,7 @@ GitHub's response exposes `Link` to browser JavaScript: a live unauthenticated p
 
 ### Pattern 3: Normalize fields at the API boundary
 
-**What:** Render only a small model: profile `avatar_url`, `name`, `login`, `bio`, `html_url`; repository `id`, `name`, `description`, `topics`, `html_url`, `homepage`, and the languages map. Preserve `null`/missing optional values and omit the corresponding UI element instead of displaying invented placeholder content. GitHub's repository list response contains `language` (one primary language), `topics`, and `homepage`; `/languages` returns the complete language-name-to-byte-count map. [CITED: https://docs.github.com/en/rest/users/users] [CITED: https://docs.github.com/en/rest/repos/repos]
+**What:** Render only a small model: profile `avatar_url`, `name`, `login`, `bio`, `html_url`; repository `id`, `name`, `description`, primary `language`, `topics`, `html_url`, and `homepage`. Preserve `null`/missing optional values and omit the corresponding UI element instead of displaying invented placeholder content. The repository response contains the primary `language`, `topics`, and `homepage`; the separate `/languages` endpoint is not used in Phase 1. [CITED: https://docs.github.com/en/rest/users/users] [CITED: https://docs.github.com/en/rest/repos/repos]
 
 **When to use:** Normalize once in the service, then keep UI state independent from the raw GitHub payload. The user explicitly locked the core profile fields and the omission of unavailable optional fields. [VERIFIED: `.planning/phases/01-github-integration/01-CONTEXT.md:29-32` — “Show only the core identity fields: avatar, display name, username, and bio.” / “Omit optional fields GitHub does not provide; do not show placeholders for missing profile fields.”]
 
@@ -216,7 +215,7 @@ GitHub's response exposes `Link` to browser JavaScript: a live unauthenticated p
 
 - **Don't treat `fetch()` resolution as HTTP success:** check `response.ok` and branch on status; a 404 response is not a rejected Fetch promise. [CITED: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch]
 - **Don't hard-code pagination page numbers or total counts:** follow Link; GitHub can omit `Link` when a response fits on one page. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api]
-- **Don't make one API call per topic or homepage:** those fields are included in the repository response schema; the separate language endpoint is the only additional enrichment recommended here. [CITED: https://docs.github.com/en/rest/repos/repos]
+- **Don't make one API call per repository for language details:** the user selected GitHub's primary `language` field; the full language map is deferred to avoid unnecessary request fan-out. [CITED: https://docs.github.com/en/rest/repos/repos]
 - **Don't interpret every 403 as rate exhaustion:** inspect `x-ratelimit-remaining`, `x-ratelimit-reset`, `Retry-After`, and the API error message; GitHub uses 403/429 for primary and secondary limits. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
 - **Don't turn a failed later page into an empty repository list or clear earlier results:** preserve committed pages and retry only the failed page, as locked. [VERIFIED: `.planning/phases/01-github-integration/01-CONTEXT.md:27` — “If a later-page request fails, preserve already loaded repositories and offer retry for the failed page only.”]
 - **Don't use private tokens, OAuth, a proxy, or write endpoints in this phase:** the data is public and the phase is explicitly read-only. [VERIFIED: `.planning/STATE.md:51-52` — “GitHub public-data discovery uses the GitHub REST API without browser credentials.” / “Phase 1 remains strictly read-only against external destinations.”]
@@ -226,11 +225,11 @@ GitHub's response exposes `Link` to browser JavaScript: a live unauthenticated p
 | Problem | Don't Build | Use Instead | Why |
 |---------|-------------|-------------|-----|
 | API pagination | Page-count estimation or custom “last page” inference | GitHub `Link` `rel="next"` URL | GitHub documents Link as the paging contract and advises against manually constructing pagination URLs. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api] [CITED: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api] |
-| Full language breakdown | Guess all languages from the single `language` field or scrape repository files | `GET /repos/{owner}/{repo}/languages` | The endpoint returns the language map and byte counts. [CITED: https://docs.github.com/en/rest/repos/repos] |
+| Primary language display | Infer a language by scraping repository files or call `/languages` for every repository | Repository response's `language` field | The user selected primary language only for Phase 1; the full map is deferred. [CITED: https://docs.github.com/en/rest/repos/repos] |
 | HTTP transport | Add a client library just to call a few public GET endpoints | Browser `fetch` | Fetch already exposes status and headers; a new dependency is not needed for this phase. [CITED: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch] |
 | Rate-limit reset display | Fixed client cooldown or guessed reset time | GitHub response headers and `Retry-After`, interpreted per the locked retry decisions | Primary resets are provided as UTC epoch seconds; secondary-limit guidance differs and may provide `Retry-After`. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api] |
 
-**Key insight:** A page of 12 repositories plus a full language map per repository costs roughly 13 repository-related GETs per page, in addition to the profile GET. At 60 unauthenticated calls/hour per IP, enrichment and repeated searches need explicit failure handling and conservative request sequencing; the quota is shared by clients behind the same originating IP. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api] [ASSUMED: ordinary successful GETs each consume one request from the primary budget; verify with live response headers during implementation.]
+**Key insight:** A page of 12 repositories uses one repository-list GET, in addition to the profile GET for a lookup. Using the primary language already present in the repository payload avoids 12 per-repository enrichment calls and conserves GitHub's unauthenticated budget of 60 requests/hour per originating IP. The quota is shared by clients behind the same originating IP. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
 
 ## Common Pitfalls
 
@@ -240,11 +239,11 @@ GitHub's response exposes `Link` to browser JavaScript: a live unauthenticated p
 **How to avoid:** Follow the returned Link URL, de-duplicate by repository `id`, keep the requested order for items already appended, and verify pagination against a stable fixture. Do not claim a consistent server-side snapshot across concurrent updates. [CITED: https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api]
 **Warning signs:** Duplicate IDs, shifting ordering, or page fixtures that only test one page.
 
-### Pitfall 2: Language enrichment exhausts unauthenticated quota
-**What goes wrong:** A series of profile searches and language-enriched pages can hit the public API limit even if the repository-list call itself succeeds. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
-**Why it happens:** The list payload offers a primary language, while a complete language map requires the separate per-repository endpoint. [CITED: https://docs.github.com/en/rest/repos/repos]
-**How to avoid:** Make only the user's requested page; keep request fan-out bounded and sequential; surface the exact status and provider reset/retry guidance; preserve already loaded repositories. [CITED: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api]
-**Warning signs:** `x-ratelimit-remaining` approaches zero, a 403/429 response, or failed language requests incorrectly displayed as “no languages.”
+### Pitfall 2: Reintroducing per-repository language requests
+**What goes wrong:** Adding one language-map request per repository can hit the public API limit even if the repository-list call itself succeeds. [CITED: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
+**Why it happens:** A complete language map requires a separate endpoint; Phase 1 only needs the primary language already present in each repository response. [CITED: https://docs.github.com/en/rest/repos/repos]
+**How to avoid:** Use the primary `language` field and make only the user's requested repository-page requests. If a later phase adds full maps, bound request fan-out and preserve the existing rate-limit handling. [CITED: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api]
+**Warning signs:** The browser makes `/languages` requests for each repository, or `x-ratelimit-remaining` falls unexpectedly.
 
 ### Pitfall 3: Rate limit mistaken for invalid username
 **What goes wrong:** A limited profile lookup appears to be a missing-user result or an empty repository success.
@@ -353,7 +352,7 @@ These are binding constraints for this phase; no recommendation above adds a bac
 |--------|----------|-----------|-------------------|-------------|
 | GHUB-01 | Profile success maps avatar/name/login/bio and public URL; profile 404 is not a network error. | Unit + live browser smoke | `node --test` (mock fetch) + manual live lookup of `aafreenm7` | ❌ Wave 0 |
 | GHUB-02 | Follow multiple Link pages, deduplicate IDs, retain order, hide Load More at end, and retry only failed page. | Unit + manual browser smoke | `node --test` with fixed multi-page fixtures | ❌ Wave 0 |
-| GHUB-03 | Render name/description/language map/topics/GitHub URL and only available homepage/demo URL. | Unit + live browser smoke | `node --test` with repository/language fixtures | ❌ Wave 0 |
+| GHUB-03 | Render name/description/primary language/topics/GitHub URL and only available homepage/demo URL. | Unit + live browser smoke | `node --test` with repository fixtures | ❌ Wave 0 |
 | GHUB-04 | Distinguish 404, 403/429, other HTTP status, timeout, network failure; preserve earlier pages on later failure. | Unit; manual user-state check | `node --test` mocked status/header/network cases | ❌ Wave 0 |
 | GHUB-05 | Browser uses no Authorization token and no write method/request. | Source review + build artifact scan | `npm run build`; inspect source and `dist` for secrets/auth/write calls | ❌ Wave 0 |
 
@@ -369,7 +368,7 @@ These are recommended gates, not existing scripts; `node:test` is built in and t
 
 ### Wave 0 Gaps
 
-- [ ] Add isolated `github.js` helpers and `node:test` fixtures for profile, status classification, Link parsing, deduplication, language metadata, and retry behavior.
+- [ ] Add isolated `github.js` helpers and `node:test` fixtures for profile, status classification, Link parsing, deduplication, primary-language metadata, and retry behavior.
 - [ ] Add an npm test script if the plan uses `node --test`.
 - [ ] Add a static check/review step for absence of tokens and non-GET GitHub calls.
 - [ ] No existing tests cover the five phase requirements. `[VERIFIED: package.json:6-10 — current scripts contain no test command; repository test-file scan]`
@@ -403,18 +402,13 @@ The mapping below uses OWASP ASVS 5.0.0's current chapters, not legacy category 
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | `[ASSUMED]` GHUB-03's “languages” means the full per-repository GitHub language map, not just the single `language` primary-language field. | Standard Stack / Don't Hand-Roll | Full language display requires one additional REST call per repository and can materially increase unauthenticated quota consumption. |
+| A1 | `[DECIDED]` GHUB-03 uses the primary `language` field from each repository response; the user explicitly chose not to fetch full per-repository language maps in Phase 1. | Phase 1 context D-17 | Full maps require one additional REST call per repository and increase unauthenticated quota consumption. |
 | A2 | `[ASSUMED]` Using Node's built-in `node:test` for plain JavaScript service tests is acceptable; it avoids adding a test package and is documented as stable. | Validation Architecture | If project policy requires a browser component test runner, additional dependencies and package legitimacy checks will be needed. |
 | A3 | `[ASSUMED]` The initial UI can stay intentionally minimal and use a small service/component split without a router or state-management package. | Architecture Patterns | If the implementation scope expands, responsibilities could need a different structure; expanded features are deferred by the context. |
 
 ## Open Questions
 
-1. **Should “languages” show every language or only the primary language?**
-   - What we know: The repo list exposes a single primary `language`; the dedicated languages endpoint returns all language names with byte counts. [CITED: https://docs.github.com/en/rest/repos/repos]
-   - What's unclear: GHUB-03's plural phrasing does not specify whether the complete language breakdown is required.
-   - Recommendation: Plan for full language maps, as stated in A1; keep the additional calls bounded and make any failed enrichment explicit.
-
-2. **How should “complete without missing entries” be judged if a repository changes while the user pages through an `updated`-sorted list?**
+1. **How should “complete without missing entries” be judged if a repository changes while the user pages through an `updated`-sorted list?**
    - What we know: GitHub notes that update sorting may reorder results across pages as repositories change; the REST pagination interface does not provide a snapshot guarantee. [CITED: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api]
    - What's unclear: Whether acceptance means complete traversal of a stable response set or a snapshot-consistent result during active repository updates.
    - Recommendation: Verify deterministic fixture coverage and ID deduplication; note this API limitation rather than promising snapshot isolation.

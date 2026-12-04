@@ -37,6 +37,9 @@ Let a developer look up any GitHub username and inspect real public profile and 
 - **D-15:** If no reliable reset time is available, show wait guidance and allow a manual retry; do not invent a fixed cooldown.
 - **D-16:** A rate limit on an additional page preserves earlier results and retries only the failed page. A different username may still be submitted, accompanied by a warning that the API limit may affect all lookups.
 
+### Repository language metadata
+- **D-17:** Show GitHub's primary `language` field for each repository. Do not fetch the per-repository `/languages` endpoint in Phase 1; the extra request per repository is not justified for the initial read-only integration.
+
 ### the agent's Discretion
 - The user did not select “You decide” for the discussed behaviors. Choose implementation details not specified here using existing React/Vite patterns and the Phase 1 requirements.
 - Use clear, accessible loading, empty, and error states while keeping the Phase 1 interface intentionally minimal.
