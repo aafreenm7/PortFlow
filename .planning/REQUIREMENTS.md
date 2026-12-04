@@ -132,15 +132,44 @@ These criteria apply to verification of the mapped phases. External destination 
 
 ## Traceability
 
-Phase mapping will be completed and coverage verified when the roadmap is created.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| GHUB-01 | Phase 1 - GitHub Integration | Pending |
+| GHUB-02 | Phase 1 - GitHub Integration | Pending |
+| GHUB-03 | Phase 1 - GitHub Integration | Pending |
+| GHUB-04 | Phase 1 - GitHub Integration | Pending |
+| GHUB-05 | Phase 1 - GitHub Integration | Pending |
+| UI-01 | Phase 2 - Premium Frontend | Pending |
+| UI-02 | Phase 2 - Premium Frontend | Pending |
+| UI-03 | Phase 2 - Premium Frontend | Pending |
+| PM-01 | Phase 3 - Project Management | Pending |
+| PM-02 | Phase 3 - Project Management | Pending |
+| PM-03 | Phase 3 - Project Management | Pending |
+| PM-04 | Phase 3 - Project Management | Pending |
+| PM-05 | Phase 3 - Project Management | Pending |
+| PORT-01 | Phase 4 - Portfolio Integration | Pending |
+| PORT-02 | Phase 4 - Portfolio Integration | Pending |
+| PORT-03 | Phase 4 - Portfolio Integration | Pending |
+| README-01 | Phase 5 - GitHub Profile Integration | Pending |
+| README-02 | Phase 5 - GitHub Profile Integration | Pending |
+| SYNC-01 | Phase 6 - Automatic Synchronization | Pending |
+| SYNC-02 | Phase 6 - Automatic Synchronization | Pending |
+| SYNC-03 | Phase 6 - Automatic Synchronization | Pending |
+| SYNC-04 | Phase 6 - Automatic Synchronization | Pending |
+| SYNC-05 | Phase 6 - Automatic Synchronization | Pending |
+| SYNC-06 | Phase 6 - Automatic Synchronization | Pending |
+| DEMO-01 | Phase 7 - Demo Videos | Pending |
+| DEMO-02 | Phase 7 - Demo Videos | Pending |
+| DEMO-03 | Phase 7 - Demo Videos | Pending |
+| REL-01 | Phase 8 - Public Release | Pending |
+| REL-02 | Phase 8 - Public Release | Pending |
+| REL-03 | Phase 8 - Public Release | Pending |
+| REL-04 | Phase 8 - Public Release | Pending |
 
 **Coverage:**
 - v1 requirements: 31 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 31 (pending roadmap)
+- Mapped to phases: 31
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-04*
