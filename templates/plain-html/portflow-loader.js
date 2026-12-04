@@ -153,7 +153,7 @@
     .then(function (doc) {
       if (!doc || !Array.isArray(doc.projects)) return;
       var visible = doc.projects
-        .filter(function (p) { return p && p.visible !== false; })
+        .filter(function (p) { return p && p.visible !== false && (!p.destinations || p.destinations.portfolio !== false); })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       if (visible.length === 0) return;
 

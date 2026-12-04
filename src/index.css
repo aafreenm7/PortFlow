@@ -1,16 +1,29 @@
 :root {
-  --pf-bg: #0b0d10;
-  --pf-surface: #15181d;
-  --pf-accent: #3b82f6;
-  --pf-danger: #ef4444;
-  --pf-border: #2a2f36;
-  --pf-text: #f3f4f6;
-  --pf-muted: #a7afba;
+  --pf-bg: #fafaf8;
+  --pf-surface: #ffffff;
+  --pf-surface-subtle: #f3f2ee;
+  --pf-accent: #4263eb;
+  --pf-accent-hover: #3654d1;
+  --pf-accent-tint: #eef2ff;
+  --pf-success: #1b6e3c;
+  --pf-success-tint: #f1f9f4;
+  --pf-success-border: #b7e4c7;
+  --pf-warning: #8a5a00;
+  --pf-warning-tint: #fffaf0;
+  --pf-warning-border: #f3d9a4;
+  --pf-danger: #c92a2a;
+  --pf-danger-tint: #fff5f5;
+  --pf-danger-border: #f5c2c2;
+  --pf-border: #e6e4dd;
+  --pf-border-strong: #d4d1c7;
+  --pf-text: #222222;
+  --pf-muted: #5e626b;
+  --pf-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  --pf-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --pf-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   font: 400 16px/1.5 var(--pf-sans);
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--pf-text);
   background: var(--pf-bg);
   text-rendering: optimizeLegibility;

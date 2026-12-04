@@ -1,53 +1,78 @@
 import { UI_COPY } from '../services/github.js'
 
-export function OverviewPage({ onOpenDashboard, onPreviewSample }) {
+export function OverviewPage({
+  onGetStarted,
+  onOpenDashboard,
+  onOpenDemo,
+  hasReturningSetup,
+  showHowItWorks,
+  onToggleHowItWorks,
+}) {
   return (
-    <section className="overview-page" aria-label="PortFlow overview">
-      <div className="overview-hero">
-        <p className="overview-eyebrow">Read-only GitHub discovery &amp; portfolio sync</p>
-        <h1 className="overview-title">{UI_COPY.landingHeroHeading}</h1>
-        <p className="overview-body">{UI_COPY.landingHeroBody}</p>
-        <div className="overview-actions">
-          <button
-            type="button"
-            className="primary-button"
-            onClick={onOpenDashboard}
-          >
-            {UI_COPY.landingOpenDashboard}
+    <section className="landing-wrap" aria-label="PortFlow overview">
+      <header className="landing-hero">
+        <h1 className="hero-heading">Your projects evolve. Your portfolio follows.</h1>
+        <p className="landing-subtitle">
+          Connect your GitHub projects to your existing portfolio and keep everything up to date from one place.
+        </p>
+
+        <div className="landing-actions">
+          <button type="button" className="primary-button" onClick={onGetStarted}>
+            {hasReturningSetup ? 'Run guided setup' : 'Get started'}
           </button>
+
+          {hasReturningSetup && (
+            <button type="button" className="secondary-button" onClick={onOpenDashboard}>
+              Open workspace
+            </button>
+          )}
+
           <button
             type="button"
-            className="secondary-button overview-secondary-cta"
-            onClick={onPreviewSample}
+            className="secondary-button"
+            aria-expanded={showHowItWorks}
+            onClick={onToggleHowItWorks}
           >
-            {UI_COPY.landingPreviewSample}
+            See how it works
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="workflow-grid" aria-label="How PortFlow works">
-        <article className="workflow-card">
-          <p className="workflow-step">Step 1</p>
-          <h2 className="workflow-heading">Inspect public GitHub projects</h2>
-          <p className="workflow-copy">
-            Look up any public GitHub username on demand, search loaded repositories, and filter by language, topic, or live demo without browser tokens.
-          </p>
-        </article>
-        <article className="workflow-card">
-          <p className="workflow-step">Step 2</p>
-          <h2 className="workflow-heading">Keep your existing site design</h2>
-          <p className="workflow-copy">
-            PortFlow does not generate or replace portfolio websites — it prepares structured project data that fits into sites you already own.
-          </p>
-        </article>
-        <article className="workflow-card">
-          <p className="workflow-step">Step 3</p>
-          <h2 className="workflow-heading">Preserve unrelated README content</h2>
-          <p className="workflow-copy">
-            Future sync workflows update only designated project sections after explicit opt-in, leaving the rest of your profile README untouched.
-          </p>
-        </article>
-      </div>
+      <section className="flow-diagram" aria-label="How PortFlow connects your projects">
+        <div className="flow-nodes">
+          <div className="flow-node">
+            <span className="flow-node-title">GitHub projects</span>
+            <span className="meta-copy">Pick repos or tag new ones with a topic</span>
+          </div>
+          <div className="flow-arrow" aria-hidden="true">→</div>
+          <div className="flow-node flow-node--accent">
+            <span className="flow-node-title">portflow.</span>
+            <span className="meta-copy">Customize details, preview, and prepare sync</span>
+          </div>
+          <div className="flow-arrow" aria-hidden="true">→</div>
+          <div className="flow-node">
+            <span className="flow-node-title">Portfolio &amp; GitHub profile</span>
+            <span className="meta-copy">Keeps your existing design and README intact</span>
+          </div>
+        </div>
+
+        {showHowItWorks && (
+          <div className="sub-card" role="region" aria-label="Setup overview">
+            <p className="body-copy">
+              {UI_COPY.landingHeroBody} Connect your portfolio repository and optional GitHub profile README once, preview every change before publishing, and optionally let GitHub Actions sync future tagged repositories.
+            </p>
+          </div>
+        )}
+
+        <div className="landing-demo-row">
+          <span className="meta-copy">
+            Want to see a live example without entering your own account first?
+          </span>
+          <button type="button" className="text-button" onClick={onOpenDemo}>
+            Try sample demo (aafreenm7)
+          </button>
+        </div>
+      </section>
     </section>
   )
 }

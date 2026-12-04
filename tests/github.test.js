@@ -510,17 +510,18 @@ describe('UI-SPEC contract, responsive styles, and security regression scan (Pla
     assert.equal(UI_COPY.demoRepoLink, 'Live demo')
   })
 
-  it('index.css and App.css implement charcoal UI-SPEC tokens and responsive breakpoints without starter purple theme', () => {
+  it('index.css and App.css implement light minimalistic theme tokens and responsive rules without heavy dark theme', () => {
     const indexCss = readFileSync(join(projectRoot, 'src', 'index.css'), 'utf8')
     const appCss = readFileSync(join(projectRoot, 'src', 'App.css'), 'utf8')
 
     assert.equal(indexCss.includes('#aa3bff'), false)
-    assert.equal(indexCss.includes('#c084fc'), false)
-    assert.match(indexCss, /#0b0d10/i)
-    assert.match(indexCss, /#f3f4f6/i)
-    assert.match(appCss, /max-width:\s*1126px/i)
+    assert.equal(indexCss.includes('#0b0d10'), false)
+    assert.match(indexCss, /#fafaf8/i)
+    assert.match(indexCss, /#ffffff/i)
+    assert.match(indexCss, /#222222/i)
+    assert.match(indexCss, /#4263eb/i)
+    assert.match(appCss, /max-width:\s*1040px/i)
     assert.match(appCss, /min-width:\s*768px/i)
-    assert.match(appCss, /min-width:\s*1120px/i)
     assert.match(appCss, /:focus-visible/)
     assert.match(appCss, /min-height:\s*44px/)
     assert.match(appCss, /overflow-wrap:\s*anywhere/)
@@ -585,14 +586,25 @@ describe('UI-SPEC contract, responsive styles, and security regression scan (Pla
       )
     }
 
-    const appSource = readFileSync(join(projectRoot, 'src', 'App.jsx'), 'utf8')
-    assert.equal(/rel="noopener noreferrer"/.test(appSource), true)
-    assert.equal(/role="status"/.test(appSource), true)
-    assert.equal(/aria-live="polite"/.test(appSource), true)
+    const jsxFiles = collectFiles(join(projectRoot, 'src'), ['.jsx'])
+    let hasExternalLink = false
+    let hasStatusRole = false
+    for (const filePath of jsxFiles) {
+      const jsx = readFileSync(filePath, 'utf8')
+      if (/target="_blank"/.test(jsx)) {
+        hasExternalLink = true
+        assert.equal(/rel="noopener noreferrer"/.test(jsx), true, `Missing rel="noopener noreferrer" in ${filePath}`)
+      }
+      if (/role="status"/.test(jsx) && /aria-live="polite"/.test(jsx)) {
+        hasStatusRole = true
+      }
+    }
+    assert.equal(hasExternalLink, true)
+    assert.equal(hasStatusRole, true)
   })
 })
 
-describe('Phase 2 UI-SPEC styling, typography, accessibility, and scope-boundary checks (02-02)', () => {
+describe('Light minimalistic redesign layout, typography, accessibility, and scope checks', () => {
   const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 
   it('exports all Phase 2 UI_COPY constants matching 02-UI-SPEC.md', () => {
@@ -607,17 +619,19 @@ describe('Phase 2 UI-SPEC styling, typography, accessibility, and scope-boundary
     assert.equal(UI_COPY.emptyFilteredHeading, 'No matching repositories')
   })
 
-  it('CSS enforces Phase 2 nav, overview, toolbar, 4-size typography, and reduced-motion rules', () => {
+  it('CSS enforces landing, onboarding stepper, filter bar, disclosure, 4-size typography, and reduced-motion rules', () => {
     const indexCss = readFileSync(join(projectRoot, 'src', 'index.css'), 'utf8')
     const appCss = readFileSync(join(projectRoot, 'src', 'App.css'), 'utf8')
     const combinedCss = `${indexCss}\n${appCss}`
 
     assert.match(appCss, /\.top-nav\b/)
-    assert.match(appCss, /\.overview-hero\b/)
-    assert.match(appCss, /\.workflow-grid\b/)
-    assert.match(appCss, /\.dashboard-toolbar\b/)
-    assert.match(appCss, /\.toggle-button\b/)
-    assert.match(appCss, /\.topic-chip--button\b/)
+    assert.match(appCss, /\.landing-hero\b/)
+    assert.match(appCss, /\.flow-diagram\b/)
+    assert.match(appCss, /\.stepper-steps\b/)
+    assert.match(appCss, /\.filter-bar\b/)
+    assert.match(appCss, /\.toggle-pill\b/)
+    assert.match(appCss, /\.advanced-disclosure\b/)
+    assert.match(appCss, /\.status-ledger\b/)
     assert.match(combinedCss, /prefers-reduced-motion:\s*reduce/)
 
     const fontSizes = [...combinedCss.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1]))
@@ -651,12 +665,19 @@ describe('Phase 2 UI-SPEC styling, typography, accessibility, and scope-boundary
     }
 
     const appSource = readFileSync(join(projectRoot, 'src', 'App.jsx'), 'utf8')
-    const toolbarSource = readFileSync(join(projectRoot, 'src', 'components', 'DashboardToolbar.jsx'), 'utf8')
+    const repoBrowserSource = readFileSync(
+      join(projectRoot, 'src', 'components', 'RepoBrowserPanel.jsx'),
+      'utf8',
+    )
+    const curatedRowSource = readFileSync(
+      join(projectRoot, 'src', 'components', 'CuratedProjectRow.jsx'),
+      'utf8',
+    )
     const overviewSource = readFileSync(join(projectRoot, 'src', 'components', 'OverviewPage.jsx'), 'utf8')
 
     assert.equal(/aria-current=/.test(appSource), true)
-    assert.equal(/aria-pressed=/.test(toolbarSource), true)
-    assert.equal(/aria-pressed=/.test(appSource), true)
+    assert.equal(/aria-pressed=/.test(repoBrowserSource), true)
+    assert.equal(/aria-pressed=/.test(curatedRowSource), true)
     assert.equal(/useEffect\s*\(/.test(overviewSource), false)
   })
 })

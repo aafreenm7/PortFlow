@@ -7,13 +7,17 @@ import {
 export const INTEGRATION_STORAGE_KEY = 'portflow.integrationConfig.v1'
 
 export const DEFAULT_INTEGRATION_CONFIG = Object.freeze({
+  onboardingCompleted: false,
+  onboardingStep: 1,
   portfolio: {
     repoInput: '',
+    websiteUrlOverride: '',
     branch: 'main',
     dataPath: 'projects.json',
     mode: 'manual',
     explicitOptIn: false,
     preferPullRequest: true,
+    confirmRemovals: false,
   },
   readme: {
     username: '',
@@ -80,9 +84,15 @@ export function loadIntegrationConfig(storage) {
     const validLayouts = new Set(['compact', 'table', 'featured'])
     const maxCount = Number(rawReadme.maxProjects)
 
+    const stepNum = Number(parsed.onboardingStep)
+
     return {
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
+      onboardingStep:
+        Number.isInteger(stepNum) && stepNum >= 1 && stepNum <= 6 ? stepNum : 1,
       portfolio: {
         repoInput: safeRepo ? safeRepo.slug : String(rawPortfolio.repoInput ?? '').trim(),
+        websiteUrlOverride: String(rawPortfolio.websiteUrlOverride ?? '').trim(),
         branch: safeBranch,
         dataPath: safeDataPath,
         mode: rawPortfolio.mode === 'connected' ? 'connected' : 'manual',
@@ -91,6 +101,7 @@ export function loadIntegrationConfig(storage) {
           rawPortfolio.preferPullRequest === undefined
             ? true
             : Boolean(rawPortfolio.preferPullRequest),
+        confirmRemovals: Boolean(rawPortfolio.confirmRemovals),
       },
       readme: {
         username: String(rawReadme.username ?? '').trim(),

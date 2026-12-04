@@ -47,6 +47,7 @@ Plan: 2 of 2
 
 ### Decisions
 
+- Complete UI/UX redesign applied cleanly across Phases 1–6: minimalistic light theme (`#FAFAF8` / `#FFFFFF` / `#222222` / `#4263EB`), simplified `portflow.` landing page, 6-step guided onboarding, 3-section returning dashboard (`Projects`, `Connections`, `Settings`), progressive disclosure (`Advanced settings`), honest 5-stage publication status ledger (`publicationState.js`), and bidirectional manual-curation sync linking (`curatedProjects` in `portflow.config.json` and `scripts/sync_projects.py`).
 - Phases 1–6 maintain strict zero-token frontend boundaries (`GET`-only, `credentials: 'omit'`, zero `/contents` calls, zero `Authorization` headers, zero `sessionStorage`, and strictly non-credential `localStorage` under `portflow.*`).
 - Reference inspection confirmed `aafreenm7/portfolio` is a single-file GitHub Pages HTML/CSS/JS site (`index.html`, `.proj`/`.pc` cards) and `aafreenm7/aafreenm7` is an active profile README repo without `PORTFLOW` markers yet.
 - Synchronization writes run strictly via standalone Python 3.11+ standard-library `scripts/sync_projects.py` and `.github/workflows/portflow-sync.yml` after explicit owner opt-in.

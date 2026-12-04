@@ -15,6 +15,11 @@
       "type": "string",
       "enum": ["preserve", "prune"]
     },
+    "curatedProjects": {
+      "type": "array",
+      "description": "Manually curated projects with custom titles, descriptions, technologies, order, visibility, and destination toggles.",
+      "items": { "type": "object" }
+    },
     "rules": {
       "type": "object",
       "additionalProperties": false,

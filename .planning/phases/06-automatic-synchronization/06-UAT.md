@@ -3,22 +3,21 @@ status: testing
 phase: 06-automatic-synchronization
 source: [01-UAT.md, 02-UAT.md, 03-VERIFICATION.md, 04-VERIFICATION.md, 05-VERIFICATION.md, 06-VERIFICATION.md]
 started: 2026-12-04T12:55:00Z
-updated: 2026-12-04T12:55:00Z
+updated: 2026-12-04T13:20:00Z
 ---
 
-# Consolidated Human Verification Checklist (Phases 1–6)
+# Consolidated Human Verification Checklist (Redesigned Flow, Phases 1–6)
 
-1. **Phases 1 & 2 Remaining Browser Checks (`01-UAT.md` Tests 2–4 & `02-UAT.md` Tests 1–4):** Verify live `Load More` pagination, invalid username error state, Overview `Preview with aafreenm7` zero-auto-fetch check, client-side filter/sort/topic-chip behavior, and `320px`/`768px`/`1280px` charcoal responsive wrapping.
-2. **Phase 3 Persistence & Curation:** Select/deselect repositories on Dashboard, customize title/description/technologies/demo URL, reorder with Move Up/Down, verify preview matches order, refresh browser to verify `localStorage` persistence, and test JSON download.
-3. **Phase 4 Portfolio Inspection & Migration Diff:** Inspect `aafreenm7/portfolio` in the Portfolio tab, confirm framework detection (`GitHub Pages (HTML / CSS / JS)` + `.proj` adapter), verify live website link (`https://aafreenm7.github.io/portfolio/`), and inspect generated `projects.json` diff & `portflow-loader.js` snippet without altering unrelated site files.
-4. **Phase 5 Profile README Marker Safety:** Inspect `aafreenm7/aafreenm7` in the Profile README tab, confirm `missing` marker detection & safe opt-in insertion proposal, test Compact / Table / Featured layouts, test malformed marker blocking with pasted draft, and verify before/after diff preserves unrelated sections byte-for-byte.
-5. **Phase 6 Live GitHub Actions Workflow & Secret Setup:** Push PortFlow changes, add `portflow.config.json` + fine-grained `PORTFLOW_SYNC_TOKEN` secret, run `workflow_dispatch` with `dry_run: true` first, then `dry_run: false` after confirming preview, and inspect live workflow run status in the Automation tab.
+1. **Minimal Light Landing & Theme Check (`#FAFAF8` / `#FFFFFF` / `#222222` / `#4263EB`):** Open `http://localhost:5173/`, verify wordmark `portflow.`, heading `Your projects evolve. Your portfolio follows.`, `Get started`, `See how it works`, simple diagram (`GitHub projects → portflow. → Portfolio & GitHub profile`), separate sample demo link (`aafreenm7`), zero dark charcoal blocks, and clean wrapping at `320px`, `768px`, and `1280px`.
+2. **6-Step Guided Onboarding Walkthrough:** Step through `1. GitHub` -> `2. Destinations` (inspect `aafreenm7/portfolio` & optional `aafreenm7/aafreenm7` README check) -> `3. Projects` (search/filter/sort, select, click Customize, edit description/destinations, reorder Up/Down) -> `4. Preview` (verify existing preservation, added/updated/removal confirmation, Before/After README, and collapsed Advanced JSON) -> `5. Publish` (verify 5-stage honest status ledger never claims GitHub is updated from `localStorage` alone) -> `6. Automation` -> **Finish setup**.
+3. **3-Tab Returning User Dashboard (`Projects`, `Connections`, `Settings`):** Refresh the browser, verify returning directly to the 3-tab Dashboard (`Projects`, `Connections`, `Settings`) with persisted configuration, unpublished-change notice, destination verification, real Actions run lookup, and all technical files tucked inside `Advanced settings`.
+4. **Live Destination Write & GitHub Actions Verification:** Commit & push PortFlow updates, configure `portflow.config.json` + fine-grained `PORTFLOW_SYNC_TOKEN` secret + `PORTFLOW_SYNC_ENABLED=true`, run `workflow_dispatch` (`dry_run: true`, then `dry_run: false`), and verify `projects.json`, `README.md`, and live portfolio updates.
 
 ## Summary
 
-total: 5
+total: 4
 passed: 0
 issues: 0
-pending: 5
+pending: 4
 skipped: 0
 blocked: 0

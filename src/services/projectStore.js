@@ -132,6 +132,19 @@ export function updateProjectOverride(currentProjects, projectId, patch) {
         patch.gifUrl !== undefined ? safeHttpsUrl(patch.gifUrl) : project.gifUrl ?? null,
       featured: patch.featured !== undefined ? Boolean(patch.featured) : project.featured,
       visible: patch.visible !== undefined ? Boolean(patch.visible) : project.visible,
+      destinations:
+        patch.destinations && typeof patch.destinations === 'object'
+          ? {
+              portfolio:
+                patch.destinations.portfolio === undefined
+                  ? project.destinations?.portfolio !== false
+                  : Boolean(patch.destinations.portfolio),
+              readme:
+                patch.destinations.readme === undefined
+                  ? project.destinations?.readme !== false
+                  : Boolean(patch.destinations.readme),
+            }
+          : project.destinations ?? { portfolio: true, readme: true },
     }
   })
 }

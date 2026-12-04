@@ -97,7 +97,13 @@ export function inspectReadmeMarkers(readmeText) {
 export function selectReadmeProjects(projects, { layout = 'compact', maxProjects = 6 } = {}) {
   const list = Array.isArray(projects) ? projects : []
   const visible = list
-    .filter((item) => item && item.visible !== false && safeHttpsUrl(item.htmlUrl))
+    .filter(
+      (item) =>
+        item &&
+        item.visible !== false &&
+        (!item.destinations || item.destinations.readme !== false) &&
+        safeHttpsUrl(item.htmlUrl),
+    )
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
   const ordered =

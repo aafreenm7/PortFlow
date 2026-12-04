@@ -535,27 +535,47 @@ def build_synced_projects_document(
     discovered_repos: list[dict[str, Any]],
     rules: dict[str, Any],
     archive_policy: str = "preserve",
+    curated_projects: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, list[str]]]:
     """
-    Merge existing projects.json (preserving manual customizations and order) with
-    freshly discovered GitHub repositories using stable repo IDs.
+    Merge manual PortFlow curation, existing projects.json, and freshly discovered
+    GitHub repositories using stable repo IDs without overwriting customizations.
     """
     discovered_by_id = {repo["id"]: repo for repo in discovered_repos if repo.get("id") is not None}
     excluded_set = {str(x).strip().lower() for x in rules.get("excludedRepos", []) if str(x).strip()}
+    curated_by_id = {
+        c["id"]: c
+        for c in (curated_projects or [])
+        if isinstance(c, dict) and c.get("id") is not None
+    }
 
     existing_projects = []
     if isinstance(existing_doc, dict) and isinstance(existing_doc.get("projects"), list):
         existing_projects = [p for p in existing_doc["projects"] if isinstance(p, dict) and p.get("id") is not None]
 
-    existing_ids = {p["id"] for p in existing_projects}
+    # Seed any newly selected curatedProjects not yet in existing_doc while keeping curated order first
+    merged_seed: list[dict[str, Any]] = []
+    seen_seed_ids: set[Any] = set()
+    for curated in sorted((curated_projects or []), key=lambda p: p.get("order", 0)):
+        if not isinstance(curated, dict) or curated.get("id") is None:
+            continue
+        merged_seed.append(curated)
+        seen_seed_ids.add(curated["id"])
+    for prev in sorted(existing_projects, key=lambda p: p.get("order", 0)):
+        if prev["id"] not in seen_seed_ids:
+            merged_seed.append(prev)
+            seen_seed_ids.add(prev["id"])
+
+    existing_ids = {p["id"] for p in merged_seed}
     next_projects: list[dict[str, Any]] = []
     stats: dict[str, list[str]] = {"added": [], "updated": [], "removed": [], "preserved": []}
 
-    # 1. Update / preserve existing curated projects without discarding manual edits
-    for prev in sorted(existing_projects, key=lambda p: p.get("order", 0)):
+    # 1. Update / preserve curated & existing projects without discarding manual edits
+    for prev in merged_seed:
         pid = prev["id"]
         fresh = discovered_by_id.get(pid)
         prev_name = str(prev.get("repoName", "")).strip()
+        is_explicit_curated = pid in curated_by_id
 
         if prev_name.lower() in excluded_set or (
             fresh and ({fresh.get("name", "").lower(), fresh.get("full_name", "").lower()} & excluded_set)
@@ -564,7 +584,7 @@ def build_synced_projects_document(
             continue
 
         if not fresh:
-            if archive_policy == "prune":
+            if archive_policy == "prune" and not is_explicit_curated:
                 stats["removed"].append(prev_name or str(pid))
                 continue
             preserved = dict(prev)
@@ -612,8 +632,9 @@ def build_synced_projects_document(
             "gifUrl": safe_https_url(prev.get("gifUrl")),
             "mediaType": prev.get("mediaType"),
             "featured": bool(prev.get("featured", False)),
-            "visible": bool(prev.get("visible", True)) if (eligible or archive_policy == "preserve") else False,
+            "visible": bool(prev.get("visible", True)) if (eligible or is_explicit_curated or archive_policy == "preserve") else False,
             "order": int(prev.get("order", len(next_projects))),
+            "destinations": prev.get("destinations") or {"portfolio": True, "readme": True},
             "updatedAt": fresh_updated,
             "stargazersCount": fresh_stars,
         }
@@ -668,6 +689,7 @@ def build_synced_projects_document(
             "featured": False,
             "visible": True,
             "order": len(next_projects),
+            "destinations": {"portfolio": True, "readme": True},
             "updatedAt": (repo.get("updated_at") or "").strip() or None,
             "stargazersCount": max(0, int(repo.get("stargazers_count") or 0)),
         }
@@ -701,7 +723,9 @@ def render_profile_section_markdown(
 
     visible = [
         p for p in projects
-        if p.get("visible", True) is not False and safe_https_url(p.get("htmlUrl"))
+        if p.get("visible", True) is not False
+        and (not isinstance(p.get("destinations"), dict) or p["destinations"].get("readme", True) is not False)
+        and safe_https_url(p.get("htmlUrl"))
     ]
     visible.sort(key=lambda p: int(p.get("order", 0)))
     if layout == "featured":
@@ -860,6 +884,7 @@ def run_sync(
         discovered_repos=discovered,
         rules=rules,
         archive_policy=archive_policy,
+        curated_projects=config.get("curatedProjects"),
     )
     next_portfolio_json = json.dumps(merged_doc, indent=2) + "\n"
     report["stats"] = stats

@@ -89,10 +89,13 @@ export function simulateAutomationEligibility(repos, rules, owner = '') {
 
 /**
  * Build a credential-free portflow.config.json document matching schemas/config.schema.json.
+ * Carries manually curated selections, custom titles/descriptions/technologies, order,
+ * visibility, and destination toggles cleanly into headless automation without clobbering.
  */
 export function buildPortFlowConfigDocument({
   githubUsername,
   integrationConfig,
+  curatedProjects = [],
 }) {
   const portfolioCfg = integrationConfig.portfolio
   const readmeCfg = integrationConfig.readme
@@ -103,15 +106,60 @@ export function buildPortFlowConfigDocument({
   const readmeRepo =
     parseGitHubRepoInput(readmeCfg.repoName)?.slug || `${cleanUser}/${cleanUser}`
 
+  const curatedList = Array.isArray(curatedProjects)
+    ? [...curatedProjects]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((p, index) => ({
+          id: p.id,
+          repoName: p.repoName,
+          customTitle: p.customTitle,
+          customDescription: p.customDescription,
+          htmlUrl: p.htmlUrl,
+          homepage: p.homepage ?? null,
+          language: p.language ?? null,
+          technologies: Array.isArray(p.technologies) ? p.technologies : [],
+          featured: Boolean(p.featured),
+          visible: p.visible !== false,
+          order: index,
+          destinations:
+            p.destinations && typeof p.destinations === 'object'
+              ? {
+                  portfolio: p.destinations.portfolio !== false,
+                  readme: p.destinations.readme !== false,
+                }
+              : { portfolio: true, readme: true },
+        }))
+    : []
+
+  const excludedSet = new Set(
+    (Array.isArray(autoCfg.excludedRepos) ? autoCfg.excludedRepos : []).map((s) =>
+      String(s ?? '').trim().toLowerCase(),
+    ),
+  )
+  const mergedIncludedSet = new Set(
+    Array.isArray(autoCfg.includedRepos) ? autoCfg.includedRepos : [],
+  )
+  for (const curated of curatedList) {
+    const slug = `${cleanUser}/${curated.repoName}`
+    if (
+      curated.visible !== false &&
+      !excludedSet.has(curated.repoName.toLowerCase()) &&
+      !excludedSet.has(slug.toLowerCase())
+    ) {
+      mergedIncludedSet.add(curated.repoName)
+    }
+  }
+
   const document = {
     schemaVersion: '1.0.0',
     githubUsername: cleanUser,
     explicitOptIn: Boolean(autoCfg.explicitOptIn),
     scheduleCron: String(autoCfg.scheduleCron || '0 */6 * * *').trim() || '0 */6 * * *',
     archivePolicy: 'preserve',
+    ...(curatedList.length > 0 ? { curatedProjects: curatedList } : {}),
     rules: {
       inclusionTopic: String(autoCfg.inclusionTopic || 'portfolio').trim() || 'portfolio',
-      includedRepos: Array.isArray(autoCfg.includedRepos) ? autoCfg.includedRepos : [],
+      includedRepos: [...mergedIncludedSet],
       excludedRepos: Array.isArray(autoCfg.excludedRepos) ? autoCfg.excludedRepos : [],
       excludeForks: Boolean(autoCfg.excludeForks),
       excludeArchived: Boolean(autoCfg.excludeArchived),

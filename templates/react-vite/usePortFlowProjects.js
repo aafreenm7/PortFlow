@@ -17,7 +17,12 @@ export function usePortFlowProjects(dataPath = '/projects.json', fallbackProject
       .then((doc) => {
         if (!active || !doc || !Array.isArray(doc.projects)) return
         const visible = doc.projects
-          .filter((item) => item && item.visible !== false)
+          .filter(
+            (item) =>
+              item &&
+              item.visible !== false &&
+              (!item.destinations || item.destinations.portfolio !== false),
+          )
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
         setProjects(visible)
         setStatus('loaded')

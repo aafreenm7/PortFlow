@@ -112,6 +112,12 @@ export function normalizeCuratedProject(raw, fallbackOrder = 0) {
   const order =
     Number.isInteger(raw.order) && raw.order >= 0 ? raw.order : Math.max(0, Math.trunc(fallbackOrder))
 
+  const rawDest = raw.destinations && typeof raw.destinations === 'object' ? raw.destinations : {}
+  const destinations = {
+    portfolio: rawDest.portfolio === undefined ? true : Boolean(rawDest.portfolio),
+    readme: rawDest.readme === undefined ? true : Boolean(rawDest.readme),
+  }
+
   return {
     id,
     repoName,
@@ -130,6 +136,7 @@ export function normalizeCuratedProject(raw, fallbackOrder = 0) {
     featured: Boolean(raw.featured),
     visible: raw.visible === undefined ? true : Boolean(raw.visible),
     order,
+    destinations,
     updatedAt: cleanOptionalText(raw.updatedAt ?? raw.updated_at),
     stargazersCount,
   }

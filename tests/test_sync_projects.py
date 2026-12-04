@@ -392,6 +392,43 @@ class SyncProjectsEndToEndTests(unittest.TestCase):
         self.assertIsNone(doc["projects"][0]["homepage"])
         self.assertEqual(doc["projects"][0]["customDescription"], "")
 
+    def test_manual_curated_projects_in_config_survive_auto_topic_sync(self) -> None:
+        cfg = make_config()
+        cfg["curatedProjects"] = [
+            {
+                "id": 77,
+                "repoName": "untagged-manual-repo",
+                "customTitle": "Handcrafted Portfolio Entry",
+                "customDescription": "Curated description kept intact",
+                "htmlUrl": "https://github.com/devuser/untagged-manual-repo",
+                "homepage": "https://manual.example.com",
+                "language": "Python",
+                "technologies": ["Python", "FastAPI"],
+                "featured": True,
+                "visible": True,
+                "order": 0,
+                "destinations": {"portfolio": True, "readme": False},
+            }
+        ]
+        server = MockGitHubServer(
+            [[
+                make_repo(77, "untagged-manual-repo", topics=[], description="Plain GH description"),
+                make_repo(88, "BorrowBox", topics=["portfolio"], description="Tagged automatically"),
+            ]],
+            {("devuser/devuser", "README.md"): {"text": "<!-- PORTFLOW:START -->\n<!-- PORTFLOW:END -->\n", "sha": "s1"}},
+        )
+        client = sp.GitHubRestClient(transport=server, sleep_fn=lambda _: None)
+        rep = sp.run_sync(cfg, client=client, apply_writes=True)
+        self.assertEqual(rep["projectCount"], 2)
+        doc = json.loads(server.files[("devuser/portfolio", "projects.json")]["text"])
+        self.assertEqual(doc["projects"][0]["customTitle"], "Handcrafted Portfolio Entry")
+        self.assertEqual(doc["projects"][0]["customDescription"], "Curated description kept intact")
+        self.assertEqual(doc["projects"][1]["repoName"], "BorrowBox")
+        # readme destination disabled on repo 77 so only BorrowBox appears in README
+        readme_out = server.files[("devuser/devuser", "README.md")]["text"]
+        self.assertNotIn("Handcrafted Portfolio Entry", readme_out)
+        self.assertIn("BorrowBox", readme_out)
+
 
 if __name__ == "__main__":
     unittest.main()
